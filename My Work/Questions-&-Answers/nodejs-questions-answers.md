@@ -61,18 +61,18 @@ Ordered by priority: the question asked by the most interviewers comes first.
 
 *(Asked 4×: Persistent Systems, TCS (online), Fundwave, Hyland Software)*
 
-==> The **event loop** is the part of Node.js (built by **libuv**) that decides **which callback
-runs next** on the single JavaScript thread.
+==> The **event loop** is a mechanism that allows Node.js to perform **non-blocking asynchronous
+operations** using a **single thread**.
 
 How it works:
-- Your JS runs on **one main thread** (the call stack).
-- Slow work (file read, DB query, HTTP call, timer) is handed to the **OS or the libuv thread
-  pool**. Node does not wait for it.
-- When that work finishes, its callback goes into a **queue**.
-- When the call stack is empty, the event loop takes callbacks from the queues and runs them,
-  phase by phase: **timers → pending → poll (I/O) → check (`setImmediate`) → close**.
+- It continuously checks:
+  - Is the **call stack** empty?
+  - Are there **pending callbacks or promises**?
+- If the stack is empty, it runs those callbacks in **specific phases**:
+  **timers → pending → poll (I/O) → check (`setImmediate`) → close**.
 - Before moving on after each callback, Node empties the **`process.nextTick` queue** and then
   the **Promise microtask queue**.
+- This is why Node.js can handle **thousands of requests** without creating multiple threads.
 
 ```js
 console.log('1');                               // sync
@@ -1550,13 +1550,100 @@ In short: streams = low memory + start working before all the data has arrived.
 
 ---
 
+##### 55. An API generates a large PDF and frequently times out. How would you troubleshoot and solve this?
+
+*(Asked 1×: LinkedIn interview post (Node.js round))*
+
+==> First find **why** it is slow, then take the PDF work **out of the request**.
+
+**Troubleshoot:**
+- Log the time of each step (fetching data, building the PDF, sending it) with `console.time`.
+- Check if the PDF is built **synchronously** on the main thread. That blocks the **event loop**,
+  so other requests slow down too.
+- Check memory: building the whole PDF in one **Buffer** uses a lot of RAM.
+
+**Solve:**
+1. **Background job**: the API starts the job and replies at once with **`202 Accepted`** and a
+   job id. It does not wait for the PDF.
+2. The client checks the job status and downloads the file when it's ready.
+3. Generate the PDF in a **worker thread** (`worker_threads`), so the main thread stays free.
+4. **Stream** the PDF to the file or response instead of building it fully in memory.
+5. Raising the timeout is only a short-term patch, not the fix.
+
+```js
+const { Worker } = require('worker_threads');
+const jobs = {};
+
+// POST /reports
+function createReport(req, res) {
+  const id = Date.now().toString();
+  jobs[id] = 'processing';
+
+  const worker = new Worker('./pdf-worker.js', { workerData: { id } }); // builds the PDF
+  worker.on('message', () => (jobs[id] = 'done'));
+  worker.on('error', () => (jobs[id] = 'failed'));
+
+  res.writeHead(202, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ id, status: 'processing' }));
+}
+// Response (instant): 202 {"id":"1764...","status":"processing"}
+```
+
+In short: measure → move PDF generation to a background worker → return 202 → client downloads
+later.
+
+---
+
+##### 56. Have you worked with Redis? How does it work, and where would you use it?
+
+*(Asked 1×: LinkedIn interview post (Node.js round))*
+
+==> Sample answer: "Yes, I've used **Redis** with Node.js, mainly for **caching**."
+
+**How it works:**
+- Redis is an **in-memory key-value store**: data lives in **RAM**, so reads and writes take
+  less than a millisecond.
+- Values can be strings, hashes, lists, sets or sorted sets.
+- A key can have an **expiry (TTL)**; Redis deletes it automatically when time is up.
+- It runs commands **one at a time**, so each command is atomic.
+- It can also save data to disk (**RDB** snapshots / **AOF** log), so data survives a restart.
+
+**Where I'd use it:**
+- **Caching** DB or API results.
+- Storing **sessions**.
+- **Rate limiting** (`INCR` + `EXPIRE` per user).
+- **Pub/Sub** messages between servers.
+- **Leaderboards** (sorted sets).
+
+```js
+const { createClient } = require('redis');
+const client = createClient(); // default: redis://localhost:6379
+
+async function getUser(id) {
+  const cached = await client.get(`user:${id}`);
+  if (cached) return JSON.parse(cached);                              // cache hit
+
+  const user = await db.findUser(id);                                 // cache miss → DB
+  await client.set(`user:${id}`, JSON.stringify(user), { EX: 60 });  // keep for 60 s
+  return user;
+}
+
+client.connect().then(() => getUser(1)).then(console.log);
+// 1st call → reads from DB; calls within the next 60 s → served from Redis
+```
+
+In short: Redis = super-fast in-memory key-value store, mostly used for cache, sessions and rate
+limiting.
+
+---
+
 ## More questions from revision PDFs (not yet asked in a real interview)
 
 Ordered by topic priority: questions from the most-asked topics come first.
 
 ---
 
-##### 55. Output: setTimeout(0) and setImmediate scheduled inside an fs.readFile callback — which prints first?
+##### 57. Output: setTimeout(0) and setImmediate scheduled inside an fs.readFile callback — which prints first?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1583,7 +1670,7 @@ In short: inside I/O, poll → check (immediate) → next loop's timers (timeout
 
 ---
 
-##### 56. A route runs a 5-second synchronous loop. What happens to other requests (e.g. /health) during that time?
+##### 58. A route runs a 5-second synchronous loop. What happens to other requests (e.g. /health) during that time?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1604,7 +1691,7 @@ In short: blocking the event loop blocks the whole process, not just one request
 
 ---
 
-##### 57. Polling vs Server-Sent Events (SSE) vs WebSocket: when do you use each?
+##### 59. Polling vs Server-Sent Events (SSE) vs WebSocket: when do you use each?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1643,7 +1730,7 @@ In short: rare updates → polling; server-only push → SSE; real-time two-way 
 
 ---
 
-##### 58. Socket.io vs plain WebSocket: what is the difference?
+##### 60. Socket.io vs plain WebSocket: what is the difference?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1688,7 +1775,7 @@ fallbacks out of the box.
 
 ---
 
-##### 59. How do you scale Socket.io across multiple servers?
+##### 61. How do you scale Socket.io across multiple servers?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1714,7 +1801,7 @@ In short: **Redis adapter + sticky sessions**.
 
 ---
 
-##### 60. Why use Express if Node.js already has the http module?
+##### 62. Why use Express if Node.js already has the http module?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1743,7 +1830,7 @@ In short: Express is a thin layer over `http` that cuts boilerplate and organise
 
 ---
 
-##### 61. How do you read route params, query string, body and headers in Express? Why is req.body undefined without express.json() (body-parser)?
+##### 63. How do you read route params, query string, body and headers in Express? Why is req.body undefined without express.json() (body-parser)?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -1781,7 +1868,7 @@ In short: params, query, body, headers – and no `express.json()` means no `req
 
 ---
 
-##### 62. Why do you get "Cannot set headers after they are sent to the client"?
+##### 64. Why do you get "Cannot set headers after they are sent to the client"?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1810,7 +1897,7 @@ In short: one request = one response. Use `return res...` to stop the handler.
 
 ---
 
-##### 63. Express vs Fastify
+##### 65. Express vs Fastify
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -1849,7 +1936,7 @@ validation matter.
 
 ---
 
-##### 64. CommonJS vs ES Modules (require vs import)
+##### 66. CommonJS vs ES Modules (require vs import)
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -1895,7 +1982,7 @@ In short: CommonJS is Node's classic default; ESM is the standard – pick one p
 
 ---
 
-##### 65. What happens when you require() the same file twice? (module caching)
+##### 67. What happens when you require() the same file twice? (module caching)
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1921,7 +2008,7 @@ In short: `require()` caches modules, so every module acts like a **singleton**.
 
 ---
 
-##### 66. What is npx?
+##### 68. What is npx?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -1940,7 +2027,7 @@ In short: **npm installs** packages; **npx runs** them.
 
 ---
 
-##### 67. Semantic versioning: what do ^ and ~ mean in package.json?
+##### 69. Semantic versioning: what do ^ and ~ mean in package.json?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1969,7 +2056,7 @@ In short: **^** = same major, **~** = same minor, no symbol = exact.
 
 ---
 
-##### 68. npm install vs npm ci
+##### 70. npm install vs npm ci
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1996,7 +2083,7 @@ In short: `npm ci` = clean, exact, reproducible install from the lock file.
 
 ---
 
-##### 69. What does idempotent mean? Which HTTP methods are idempotent?
+##### 71. What does idempotent mean? Which HTTP methods are idempotent?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2014,7 +2101,7 @@ In short: same request repeated = same result on the server.
 
 ---
 
-##### 70. REST API design best practices: resource naming, versioning (/api/v1) and pagination
+##### 72. REST API design best practices: resource naming, versioning (/api/v1) and pagination
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2049,7 +2136,7 @@ In short: nouns in URLs, verbs as HTTP methods, version in the path, always pagi
 
 ---
 
-##### 71. What is a health check endpoint?
+##### 73. What is a health check endpoint?
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2077,7 +2164,7 @@ In short: an endpoint that tells the infrastructure "I'm alive and ready".
 
 ---
 
-##### 72. What is API documentation (Swagger / OpenAPI)?
+##### 74. What is API documentation (Swagger / OpenAPI)?
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2102,7 +2189,7 @@ In short: OpenAPI is the spec; Swagger UI turns it into interactive docs at `/ap
 
 ---
 
-##### 73. Is Node.js a programming language or a framework?
+##### 75. Is Node.js a programming language or a framework?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -2117,7 +2204,7 @@ In short: JavaScript is the language, Node.js is the runtime, Express is a frame
 
 ---
 
-##### 74. What is the REPL in Node.js?
+##### 76. What is the REPL in Node.js?
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2140,7 +2227,7 @@ In short: the REPL is Node's playground to run JavaScript line by line.
 
 ---
 
-##### 75. What are compression and morgan middleware?
+##### 77. What are compression and morgan middleware?
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2164,7 +2251,7 @@ In short: compression makes responses smaller; morgan logs every HTTP request.
 
 ---
 
-##### 76. What is a memory leak in Node.js? Common causes and how do you detect it?
+##### 78. What is a memory leak in Node.js? Common causes and how do you detect it?
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2196,7 +2283,7 @@ caches, `off()`/`removeListener()` and `clearInterval()`.
 
 ---
 
-##### 77. What is heap memory, and how does garbage collection work in Node.js (V8)?
+##### 79. What is heap memory, and how does garbage collection work in Node.js (V8)?
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2222,7 +2309,7 @@ reachable.
 
 ---
 
-##### 78. How do you debug a Node.js application?
+##### 80. How do you debug a Node.js application?
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2244,7 +2331,7 @@ guessing with console.log.
 
 ---
 
-##### 79. Logging in Node.js: console vs winston / pino / morgan
+##### 81. Logging in Node.js: console vs winston / pino / morgan
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2283,7 +2370,7 @@ HTTP request logs.
 
 ---
 
-##### 80. How do async errors reach the Express error handler (Express 4 vs Express 5)?
+##### 82. How do async errors reach the Express error handler (Express 4 vs Express 5)?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -2322,7 +2409,7 @@ automatically.
 
 ---
 
-##### 81. What is util.promisify?
+##### 83. What is util.promisify?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -2349,7 +2436,7 @@ In short: promisify converts an error-first callback function into a promise-ret
 
 ---
 
-##### 82. What is the libuv thread pool? Which tasks use it, and what is its default size?
+##### 84. What is the libuv thread pool? Which tasks use it, and what is its default size?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2385,7 +2472,7 @@ not use them.
 
 ---
 
-##### 83. What is backpressure in streams?
+##### 85. What is backpressure in streams?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -2410,7 +2497,7 @@ pipe/pipeline do it for you.
 
 ---
 
-##### 84. pipe() vs pipeline() in streams
+##### 86. pipe() vs pipeline() in streams
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2452,7 +2539,7 @@ In short: both handle backpressure, but pipeline() also handles errors and clean
 
 ---
 
-##### 85. Are EventEmitter listeners synchronous or asynchronous? (include output: `e.on('x', () => console.log('1')); e.emit('x'); console.log('2');` → 1 2; also mention the two classic bugs: emitting 'error' with no listener crashes the process, and adding listeners per request leaks memory / MaxListenersExceededWarning)
+##### 87. Are EventEmitter listeners synchronous or asynchronous? (include output: `e.on('x', () => console.log('1')); e.emit('x'); console.log('2');` → 1 2; also mention the two classic bugs: emitting 'error' with no listener crashes the process, and adding listeners per request leaks memory / MaxListenersExceededWarning)
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -2484,7 +2571,7 @@ request.
 
 ---
 
-##### 86. What is clustering in Node.js? Cluster vs worker threads
+##### 88. What is clustering in Node.js? Cluster vs worker threads
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2530,7 +2617,7 @@ work inside one process.
 
 ---
 
-##### 87. exec vs spawn in child_process
+##### 89. exec vs spawn in child_process
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -2568,7 +2655,7 @@ processes).
 
 ---
 
-##### 88. What is PM2?
+##### 90. What is PM2?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2591,7 +2678,7 @@ zero-downtime reloads.
 
 ---
 
-##### 89. What is the process object? (process.argv, process.cwd(), process.memoryUsage(), process.exit codes)
+##### 91. What is the process object? (process.argv, process.cwd(), process.memoryUsage(), process.exit codes)
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2617,7 +2704,7 @@ exit and signals.
 
 ---
 
-##### 90. What is process.env, and how do you load a .env file (dotenv / node --env-file)?
+##### 92. What is process.env, and how do you load a .env file (dotenv / node --env-file)?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2643,7 +2730,7 @@ In short: process.env holds config as strings; load .env with dotenv or `node --
 
 ---
 
-##### 91. What is graceful shutdown, and how do you implement it?
+##### 93. What is graceful shutdown, and how do you implement it?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2677,7 +2764,7 @@ In short: on SIGTERM/SIGINT stop new requests, finish old ones, close DB connect
 
 ---
 
-##### 92. Three ways to read a file with fs (sync, callback, promises). Why not use readFileSync in a server?
+##### 94. Three ways to read a file with fs (sync, callback, promises). Why not use readFileSync in a server?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2713,7 +2800,7 @@ user.
 
 ---
 
-##### 93. path.join vs path.resolve; why use __dirname instead of './'? (__dirname / __filename)
+##### 95. path.join vs path.resolve; why use __dirname instead of './'? (__dirname / __filename)
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
