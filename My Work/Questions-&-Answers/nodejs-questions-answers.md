@@ -305,7 +305,7 @@ In short: Node doesn't wait for I/O, so one thread can juggle thousands of reque
 
 *(Asked 2×: Tech Mahindra (YT), Web3Dev)*
 
-==> Sample answer:
+==> 
 
 ```text
 +-------------------------------------+--------------------------------------------+
@@ -786,7 +786,7 @@ In short: `express.json()` + one route per HTTP method + proper status codes.
 
 *(Asked 1×: Tech Mahindra (YT))*
 
-==> Sample answer: "Mainly **Express.js**, because it's lightweight and has a huge middleware
+==>  "Mainly **Express.js**, because it's lightweight and has a huge middleware
 ecosystem. I also know **NestJS**, which adds TypeScript, modules and dependency injection for
 bigger projects."
 
@@ -1022,7 +1022,7 @@ In short: request in → middleware → logic → response out.
 
 *(Asked 1×: American Express)*
 
-==> Sample answer: "I've used all of them in Express."
+==>  "I've used all of them in Express."
 
 ```text
 +--------+----------------------------+-------------------------------+--------------+
@@ -1046,7 +1046,7 @@ In short: request in → middleware → logic → response out.
 
 *(Asked 1×: Upelars)*
 
-==> Sample answer: "I built REST APIs with Node.js + Express in a layered structure:"
+==>  "I built REST APIs with Node.js + Express in a layered structure:"
 1. **Routes** – endpoints and methods (`router.get('/orders', ...)`).
 2. **Middleware** – JWT auth, role checks, validation (Joi), rate limiting, logging.
 3. **Controllers** – read `req`, call the service, send `res`.
@@ -1598,7 +1598,7 @@ later.
 
 *(Asked 1×: LinkedIn interview post (Node.js round))*
 
-==> Sample answer: "Yes, I've used **Redis** with Node.js, mainly for **caching**."
+==>  "Yes, I've used **Redis** with Node.js, mainly for **caching**."
 
 **How it works:**
 - Redis is an **in-memory key-value store**: data lives in **RAM**, so reads and writes take
