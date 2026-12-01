@@ -1402,24 +1402,18 @@ Create the pool once at startup and reuse it everywhere.
 
 *(Asked 1×: Wipro)*
 
-==> Use a DB **driver** or an **ORM/ODM** from npm, always with async/await:
-- MongoDB: **Mongoose** (ODM) – `find`, `findById`, `create`, `updateOne`, `deleteOne`.
-- SQL: `mysql2` / `pg` drivers, or ORMs like Sequelize, Prisma, TypeORM.
-- Use **parameterized queries** (`?` placeholders) to prevent SQL injection.
-- Use a connection pool, try/catch for errors, and **transactions** for multi-step updates.
+==> In my projects, I use **Sequelize ORM** to interact with the database. I perform **CRUD
+operations** using Sequelize methods and manage database relationships using **associations**.
 
-```js
-// CRUD with Mongoose
-const user = await User.create({ name: 'Amit' });           // Create
-const users = await User.find({ active: true });            // Read
-await User.updateOne({ _id: user._id }, { name: 'Ravi' });  // Update
-await User.deleteOne({ _id: user._id });                    // Delete
+I use **async/await** to handle asynchronous operations, **transactions** when multiple
+operations need to be executed together, and **parameterized queries** to prevent SQL injection.
 
-// SQL with a placeholder (safe from injection)
-const [rows] = await pool.query('SELECT * FROM users WHERE id = ?', [id]);
-```
+I also focus on **query optimization**, proper **error handling**, and **connection management**
+to ensure database operations are secure and efficient.
 
-In short: driver/ORM + async/await + placeholders + pool.
+
+In short: Sequelize for CRUD and associations, async/await, transactions and parameterized
+queries.
 
 ---
 
