@@ -1186,30 +1186,43 @@ In short: setTimeout = timers phase, after a delay; setImmediate = check phase, 
 
 *(Asked 1×: Wipro)*
 
-==> Add **one error-handling middleware** (4 arguments: `err, req, res, next`) **after all routes**.
-Routes just forward errors with `next(err)`.
+==> In Express, I implement centralized error handling using a middleware with four parameters:
+`err`, `req`, `res`, and `next`. I place this middleware after all routes. Whenever an error
+occurs, I pass it to `next(err)`, and the centralized middleware handles it and sends an
+appropriate response to the client.
 
 ```js
+// Custom error class
 class AppError extends Error {
-  constructor(message, status) { super(message); this.status = status; }
+    constructor(message, status) {
+        super(message);
+        this.status = status;
+    }
 }
 
+// Route
 app.get('/users/:id', async (req, res, next) => {
-  try {
-    const user = await User.findById(req.params.id);
-    if (!user) throw new AppError('User not found', 404);
-    res.json(user);
-  } catch (err) {
-    next(err); // go to the central handler
-  }
+    try {
+        const user = await User.findById(req.params.id);
+
+        if (!user) {
+            throw new AppError('User not found', 404);
+        }
+
+        res.json(user);
+    } catch (err) {
+        next(err);
+    }
 });
 
-// central error handler – always last
+// Centralized error handling middleware
 app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.status || 500).json({ message: err.message || 'Server error' });
+    console.error(err);
+
+    res.status(err.status || 500).json({
+        message: err.status ? err.message : 'Internal Server Error'
+    });
 });
-// GET /users/999  →  404 { "message": "User not found" }
 ```
 
 In short: throw / `next(err)` everywhere, handle in one 4-argument middleware at the end.
