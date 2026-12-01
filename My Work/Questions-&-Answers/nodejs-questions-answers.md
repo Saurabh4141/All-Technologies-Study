@@ -1261,8 +1261,12 @@ In short: Catch the process-level error, log it, exit safely, and let PM2 restar
 
 *(Asked 1×: Tech Mahindra (YT))*
 
-==> Node core callbacks follow the **error-first** pattern: the **first argument is the error**
-(or `null` on success), the rest are results. Always check it first and `return`.
+==> In Node.js, many callback functions follow the **error-first callback** pattern.
+
+The **first argument** contains the **error object**. If there is no error, it is usually `null`.
+The remaining arguments contain the result.
+
+We check the error first before using the result.
 
 ```js
 const fs = require('fs');
