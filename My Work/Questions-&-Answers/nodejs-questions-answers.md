@@ -285,10 +285,26 @@ NODE.JS INTERNAL WORKING
 
 ==> With **non-blocking I/O + the event loop**.
 - In **Node.js**, only the **JavaScript code** runs on a single **main thread**.
-- Slow I/O is handed off: network sockets go to the **OS** (epoll/kqueue/IOCP), while file
-  system, DNS lookup, `crypto` and `zlib` go to the **libuv thread pool** (default 4 threads).
+
+**In the background, slow I/O is handed off:**
+- Network sockets go to the **OS** (epoll/kqueue/IOCP) – no extra threads needed.
+- File system, DNS lookup, `crypto` and `zlib` go to the **libuv thread pool** (default 4
+  threads) – this part is **multi-threaded**.
 - While that I/O is in progress, Node keeps serving other requests.
 - When the I/O finishes, its callback is queued and the event loop runs it.
+
+**epoll / kqueue / IOCP** are the operating system's built-in tools for watching many network
+connections at once. Each OS has its own:
+
+```text
++---------+-----------+------------------------------------------------+
+| Name    | OS        | Full name                                      |
++=========+===========+================================================+
+| epoll   | Linux     | event poll                                     |
+| kqueue  | macOS/BSD | kernel queue                                   |
+| IOCP    | Windows   | I/O Completion Ports                           |
++---------+-----------+------------------------------------------------+
+```
 
 ```js
 app.get('/user', async (req, res) => {
