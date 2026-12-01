@@ -1350,26 +1350,51 @@ In short: measure → fix the biggest bottleneck → measure again.
 
 *(Asked 1×: Persistent Systems)*
 
-==> MongoDB with **Mongoose**:
+==> MySQL with the **`mysql2`** package (`npm install mysql2`), using a **connection pool**:
 
 ```js
-const mongoose = require('mongoose');
+// db.js
+const mysql = require('mysql2/promise');
+
+const pool = mysql.createPool({
+  host: process.env.DB_HOST,         // e.g. localhost
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  connectionLimit: 10,               // max 10 open connections, reused
+});
 
 async function connectDB() {
   try {
-    await mongoose.connect(process.env.MONGO_URI); // e.g. mongodb://localhost:27017/mydb
-    console.log('MongoDB connected');
+    const connection = await pool.getConnection(); // check the DB is reachable
+    console.log('MySQL connected');
+    connection.release();                          // give it back to the pool
   } catch (err) {
     console.error('DB connection failed:', err.message);
     process.exit(1);
   }
 }
 
-connectDB();
-// Output: MongoDB connected
+module.exports = { pool, connectDB };
 ```
 
-Connect once at startup and reuse the same connection everywhere.
+```js
+// app.js
+const { pool, connectDB } = require('./db');
+
+async function start() {
+  await connectDB();
+  // Output: MySQL connected
+
+  const [rows] = await pool.query('SELECT id, name FROM users WHERE id = ?', [1]);
+  console.log(rows);
+  // Output: [ { id: 1, name: 'Ravi' } ]
+}
+
+start();
+```
+
+Create the pool once at startup and reuse it everywhere.
 
 ---
 
