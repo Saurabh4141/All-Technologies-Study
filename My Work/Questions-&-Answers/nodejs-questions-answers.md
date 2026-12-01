@@ -606,12 +606,14 @@ In short: HTTP = ask and get one answer; socket = an open two-way phone line.
 
 *(Asked 1×: Senior Node Ep.32 (YT))*
 
-==> 
-  I authenticate the Socket.IO connection using JWT during the handshake, before accepting the connection.
-    1. The client sends the JWT in the auth object while connecting.
-    2. The server uses io.use() middleware to extract and verify the token using jwt.verify().
-    3. If the token is valid, I attach the user information to socket.data and call next().
-    4. If the token is invalid or missing, I call next(new Error('Unauthorized')), and the connection is rejected.
+==> I authenticate the Socket.IO connection using JWT during the handshake, before accepting the
+connection.
+
+1. The client sends the JWT in the auth object while connecting.
+2. The server uses io.use() middleware to extract and verify the token using jwt.verify().
+3. If the token is valid, I attach the user information to socket.data and call next().
+4. If the token is invalid or missing, I call next(new Error('Unauthorized')), and the connection
+   is rejected.
 
 ```js
 // client
@@ -622,7 +624,7 @@ socket.on('connect_error', (err) => console.log(err.message)); // "Unauthorized"
 io.use((socket, next) => {
   try {
     const token = socket.handshake.auth.token;
-    socket.user = jwt.verify(token, process.env.JWT_SECRET);
+    socket.data.user = jwt.verify(token, process.env.JWT_SECRET);
     next();
   } catch (err) {
     next(new Error('Unauthorized'));
@@ -630,11 +632,11 @@ io.use((socket, next) => {
 });
 
 io.on('connection', (socket) => {
-  console.log('Connected:', socket.user.id); // only authenticated users reach here
+  console.log('Connected:', socket.data.user.id); // only authenticated users reach here
 });
 ```
 
-In short: token in `auth` → verify in `io.use()` → attach user to `socket`.
+In short: token in `auth` → verify in `io.use()` → attach user to `socket.data`.
 
 ---
 
