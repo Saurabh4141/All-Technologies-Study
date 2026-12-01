@@ -1402,18 +1402,15 @@ Create the pool once at startup and reuse it everywhere.
 
 *(Asked 1×: Wipro)*
 
-==> In my projects, I use **Sequelize ORM** to interact with the database. I perform **CRUD
-operations** using Sequelize methods and manage database relationships using **associations**.
+==> In Node.js, I perform database operations using **database drivers** or **ORM libraries**
+like **Sequelize**. I connect to the database and perform **CRUD operations** such as creating,
+reading, updating, and deleting records.
 
-I use **async/await** to handle asynchronous operations, **transactions** when multiple
-operations need to be executed together, and **parameterized queries** to prevent SQL injection.
+I use **async/await** to handle asynchronous database operations, **parameterized queries** to
+prevent SQL injection, and proper **error handling** to manage database errors.
 
-I also focus on **query optimization**, proper **error handling**, and **connection management**
-to ensure database operations are secure and efficient.
-
-
-In short: Sequelize for CRUD and associations, async/await, transactions and parameterized
-queries.
+In short: driver or Sequelize for CRUD, with async/await, parameterized queries and error
+handling.
 
 ---
 
