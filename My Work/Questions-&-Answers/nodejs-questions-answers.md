@@ -644,15 +644,13 @@ In short: token in `auth` → verify in `io.use()` → attach user to `socket.da
 
 *(Asked 1×: Senior Node Ep.32 (YT))*
 
-==> From the **front end (client)**.
-- The client sends a normal HTTP request with `Upgrade: websocket` headers.
-- The Node server checks it and replies **`101 Switching Protocols`**; now the connection is
-  open both ways.
-- With Socket.io, the client may first connect via HTTP long-polling and then **upgrade** to
-  WebSocket.
-- The server only listens (`io.on('connection')`); it never starts the connection.
+==> The handshake starts from the **client (frontend)**.
+- The client sends a connection request to the server.
+- The server accepts it and completes the handshake.
+- Once connected, both client and server can communicate in real time.
+- In Socket.io, the connection may start with HTTP long-polling and then upgrade to WebSocket.
 
-In short: the client always knocks first; the server opens the door.
+In short: The client initiates the connection, and the server accepts it.
 
 ---
 
