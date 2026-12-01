@@ -287,7 +287,8 @@ NODE.JS INTERNAL WORKING
 - In **Node.js**, only the **JavaScript code** runs on a single **main thread**.
 
 **In the background, slow I/O is handed off:**
-- Network sockets go to the **OS** (epoll/kqueue/IOCP) – no extra threads needed.
+- Network sockets (HTTP, API calls, DB, TCP/UDP, WebSockets) go to the **OS**
+  (epoll/kqueue/IOCP) – no extra threads needed.
 - File system, DNS lookup, `crypto` and `zlib` go to the **libuv thread pool** (default 4
   threads) – this part is **multi-threaded**.
 - While that I/O is in progress, Node keeps serving other requests.
