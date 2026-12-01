@@ -1436,14 +1436,15 @@ In short: callbacks → Promises → async/await.
 *(Asked 1×: Persistent Systems)*
 
 ==> **libuv** is the C library inside Node that gives it the **event loop** and **async I/O**.
-- It runs the **event loop** phases: 
-  timers → pending (system-level callbacks) → poll (I/O callbacks) → check (`setImmediate` callbacks) → close (close event callbacks).
-- **Network I/O** (sockets, HTTP) uses the OS's own async system (epoll on Linux, kqueue on
-  macOS, IOCP on Windows) – it does NOT use the thread pool.
-- It has a **thread pool** (default **4** threads, change with `UV_THREADPOOL_SIZE`) for work
-  the OS can't do async: `fs`, `crypto` (pbkdf2, scrypt), `zlib`, `dns.lookup`.
-- When work finishes, libuv queues the callback and the event loop runs it on the main JS
-  thread.
+
+Its main responsibilities are:
+- **Event Loop:** Manages the execution of asynchronous callbacks.
+- **Network I/O:** Uses operating system mechanisms like epoll, kqueue and IOCP to handle network
+  operations.
+- **Thread Pool:** Provides a background thread pool (default 4 threads) for operations such as
+  file system, DNS lookup, cryptography and compression.
+- **Callback Execution:** Once an asynchronous operation completes, its callback is scheduled to
+  be executed by the event loop on the JavaScript main thread.
 
 ```js
 const crypto = require('crypto');
@@ -1454,8 +1455,8 @@ console.log('main thread not blocked');
 // hash done
 ```
 
-In short: **V8** runs your JavaScript; **libuv** gives Node the event loop, async I/O and the
-thread pool.
+In short: libuv provides the event loop, asynchronous I/O support and thread pool that help
+Node.js handle multiple operations without blocking the main JavaScript thread.
 
 ---
 
