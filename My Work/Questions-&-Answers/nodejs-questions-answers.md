@@ -1225,20 +1225,21 @@ app.use((err, req, res, next) => {
 });
 ```
 
-In short: throw / `next(err)` everywhere, handle in one 4-argument middleware at the end.
-
 ---
 
 ##### 41. How do you handle unexpected exceptions (uncaughtException / unhandledRejection)?
 
 *(Asked 1×: Tech Mahindra (YT))*
 
-==>
-- Listen to the **`process` events**: `uncaughtException` (a thrown error nobody caught) and
-  `unhandledRejection` (a rejected Promise with no `.catch`).
-- In the handler, **log the error, then exit** and let PM2 / Docker / Kubernetes restart the
-  app (after an uncaught error the app may be in a bad state).
-- Since **Node 15**, an unhandled rejection crashes the process by default.
+==> I handle unexpected exceptions using the **process events**:
+- **`uncaughtException`** – Handles an error that was thrown but not caught.
+- **`unhandledRejection`** – Handles a Promise rejection that has no rejection handler.
+
+When these errors occur, I log the error and gracefully shut down the application. Then I use a
+process manager like **PM2** to restart the application.
+
+I don't continue running the application after an uncaught exception because it may be in an
+inconsistent state.
 
 ```js
 process.on('uncaughtException', (err) => {
@@ -1252,7 +1253,7 @@ process.on('unhandledRejection', (reason) => {
 });
 ```
 
-In short: `process.on('uncaughtException' | 'unhandledRejection')` → log → exit → restart.
+In short: Catch the process-level error, log it, exit safely, and let PM2 restart the application.
 
 ---
 
