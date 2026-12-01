@@ -284,7 +284,7 @@ NODE.JS INTERNAL WORKING
 *(Asked 2×: Kyndryl, Bajaj Finserv)*
 
 ==> With **non-blocking I/O + the event loop**.
-- Only your **JavaScript** runs on one thread.
+- In **Node.js**, only the **JavaScript code** runs on a single **main thread**.
 - Slow I/O is handed off: network sockets go to the **OS** (epoll/kqueue/IOCP), while file
   system, DNS lookup, `crypto` and `zlib` go to the **libuv thread pool** (default 4 threads).
 - While that I/O is in progress, Node keeps serving other requests.
