@@ -329,7 +329,9 @@ In short: Node doesn't wait for I/O, so one thread can juggle thousands of reque
 +-------------------------------------+--------------------------------------------+
 | Module                              | Why I use it                               |
 +=====================================+============================================+
-| `express`                           | Web framework – routing and middleware     |
+| `express`                           | Web framework – routing, middleware and    |
+|                                     | easy request/response handling; much less  |
+|                                     | code than the plain `http` module          |
 +-------------------------------------+--------------------------------------------+
 | `nodemon`                           | Dev tool – restarts the server             |
 |                                     | automatically when a file changes          |
