@@ -69,7 +69,8 @@ How it works:
   - Is the **call stack** empty?
   - Are there **pending callbacks or promises**?
 - If the stack is empty, it runs those callbacks in **specific phases**:
-  **timers → pending → poll (I/O) → check (`setImmediate`) → close**.
+
+  **timers → pending (system-level callbacks) → poll (I/O callbacks) → check (`setImmediate` callbacks) → close (close event callbacks)**.
 - Before moving on after each callback, Node empties the **`process.nextTick` queue** and then
   the **Promise microtask queue**.
 - This is why Node.js can handle **thousands of requests** without creating multiple threads.
