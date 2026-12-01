@@ -343,7 +343,9 @@ In short: Node doesn't wait for I/O, so one thread can juggle thousands of reque
 +-------------------------------------+--------------------------------------------+
 | `bcrypt`                            | Hash passwords                             |
 +-------------------------------------+--------------------------------------------+
-| `mongoose` / `mysql2` / `sequelize` | Talk to the database                       |
+| `mysql2` / `pg` / `sequelize`       | Talk to the database – `mysql2` for MySQL, |
+|                                     | `pg` for PostgreSQL; `sequelize` is an ORM |
+|                                     | that works with both                       |
 +-------------------------------------+--------------------------------------------+
 | `cors`                              | Allow requests from other origins (front   |
 |                                     | end)                                       |
