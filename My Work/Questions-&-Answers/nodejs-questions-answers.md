@@ -1472,34 +1472,14 @@ try/catch.
 
 *(Asked 1×: Deloitte)*
 
-==> Node gives three styles, from old to modern:
-1. **Callbacks** – Node's **error-first** style `(err, data)`. Nesting them leads to
-   **callback hell**.
-2. **Promises** – `.then()` / `.catch()`; `Promise.all` runs tasks in parallel. Core modules
-   have Promise versions (`fs/promises`, `timers/promises`).
-3. **async/await** – reads like normal code, errors caught with `try/catch`. This is what I use
-   most.
+==> In Node.js, I handle asynchronous operations using **callbacks**, **Promises**, and
+**`async/await`**.
 
-```js
-const fs = require('fs');
-const fsp = require('fs/promises');
+In my projects, I mainly use `async/await` because it makes asynchronous code easier to read and
+maintain. I use `try/catch` for error handling and `Promise.all()` when multiple independent
+operations need to run concurrently.
 
-// 1. Callback
-fs.readFile('a.txt', 'utf8', (err, data) => {
-  if (err) return console.error(err);
-  console.log(data);
-});
-
-// 3. async/await
-async function read() {
-  try {
-    const data = await fsp.readFile('a.txt', 'utf8');
-    console.log(data);
-  } catch (err) {
-    console.error(err);
-  }
-}
-```
+This helps keep the application non-blocking and improves code readability.
 
 In short: callbacks → Promises → async/await.
 
