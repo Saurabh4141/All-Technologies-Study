@@ -986,15 +986,20 @@ are per-module.
 *(Asked 1×: Bajaj Finserv)*
 
 ==>
-- **Bad for CPU-heavy work** (big calculations): it blocks the single JS thread, so every
-  other request waits.
-- **Callback hell** in old callback-style code.
-- One unhandled error can **crash the whole process** (all users affected).
-- **npm ecosystem risk**: many small packages, mixed quality, supply-chain security issues.
-- Plain JS has **no types**, so type mistakes show up only at runtime.
-- One process uses **one CPU core** by default.
+- **Not suitable for CPU-intensive tasks:** Heavy calculations can block the main thread and
+  slow down other requests.
+- **Callback hell:** Nested callbacks can make code difficult to read and maintain. (Modern
+  async/await helps solve this.)
+- **Error handling:** Uncaught exceptions can crash the Node.js process.
+- **Single-threaded JavaScript:** JavaScript runs on one main thread by default, so CPU-heavy
+  work can block the event loop.
+- **Type safety:** JavaScript is dynamically typed, so some type-related errors are discovered
+  only at runtime.
+- **npm security risks:** Some third-party packages may contain vulnerabilities or malicious
+  code.
 
-In short: great for I/O-heavy apps, weak for CPU-heavy ones.
+In short: Node.js is excellent for I/O-heavy applications, but CPU-intensive tasks need special
+handling to avoid blocking the event loop.
 
 ---
 
