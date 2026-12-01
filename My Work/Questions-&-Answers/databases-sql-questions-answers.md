@@ -3,6 +3,7 @@
 Questions that were really asked in interviews (company rounds, online interview reports, YouTube
 interviews).
 Ordered by priority: the question asked by the most interviewers comes first.
+Answers are for **MySQL** and **PostgreSQL** (with the **pgvector** extension for vector search).
 
 ---
 
@@ -14,17 +15,20 @@ Ordered by priority: the question asked by the most interviewers comes first.
 
 **Find it:**
 - **Slow query log** – logs every query slower than a set time.
-- **`EXPLAIN` / `EXPLAIN ANALYZE`** – shows the plan and the real time.
-- **Monitoring tools** – show the top slow queries in production.
+  - MySQL: `slow_query_log = ON` and `long_query_time = 1` (seconds).
+  - PostgreSQL: `log_min_duration_statement = 1000` (milliseconds).
+- **`EXPLAIN` / `EXPLAIN ANALYZE`** – shows the plan and the real time (both databases).
+- **Top slow queries** – MySQL `performance_schema` (or the `sys` schema), PostgreSQL
+  `pg_stat_statements`.
 
 **Fix it:**
 - Add the right **index** (columns used in `WHERE`, `JOIN`, `ORDER BY`).
+- For **pgvector** similarity search, add an **HNSW** or **IVFFlat** index on the vector column.
 - Select only the columns you need – no `SELECT *`.
 - **Paginate** big results with `LIMIT`.
 - Don't wrap an indexed column in a function: `WHERE YEAR(created_at) = 2024` can't use the
   index; `WHERE created_at >= '2024-01-01' AND created_at < '2025-01-01'` can.
 - Fix **N+1 queries** (a query inside a loop) with one `JOIN` or `IN (...)`.
-- **Cache** hot reads.
 - Very big tables: **partitioning**, **read replicas**.
 
 ```sql
@@ -37,7 +41,7 @@ SELECT id, total, created_at FROM orders WHERE customer_id = 42 LIMIT 50;
 -- EXPLAIN now shows an index lookup on idx_orders_customer
 ```
 
-In short: measure with the slow log and EXPLAIN, then fix with indexes, leaner queries and caching.
+In short: measure with the slow log and EXPLAIN, then fix with indexes and leaner queries.
 
 ---
 
@@ -46,19 +50,24 @@ In short: measure with the slow log and EXPLAIN, then fix with indexes, leaner q
 *(Asked 1×: Deloitte)*
 
 ==> Four quick ways:
-- **Slow query log** – turn it on and it records every query slower than N seconds.
-- **Running-queries list** – the database's process/activity list shows queries running *right
-  now* and how long they have been running.
+- **Slow query log** – records every query slower than a set time (MySQL `long_query_time`,
+  PostgreSQL `log_min_duration_statement`).
+- **Running queries right now** – shows each query and how long it has been running.
+  - MySQL: `SHOW FULL PROCESSLIST;` (the `Time` column is seconds).
+  - PostgreSQL: the `pg_stat_activity` view.
 - **`EXPLAIN ANALYZE`** – runs the query and shows **actual** time and rows per step.
-- **App side** – log how long each query takes, or use a monitoring tool.
+- **App side** – log how long each query takes.
 
 ```sql
-EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 42;
--- shows each step with its actual time and row count
+-- PostgreSQL: active queries, longest first
+SELECT pid, now() - query_start AS duration, query
+FROM pg_stat_activity
+WHERE state = 'active'
+ORDER BY duration DESC;
 ```
 
-In short: slow query log for history, the running-queries list for now, EXPLAIN ANALYZE for the
-why.
+In short: slow query log for history, the process list / `pg_stat_activity` for now,
+EXPLAIN ANALYZE for the why.
 
 ---
 
@@ -67,13 +76,15 @@ why.
 *(Asked 1×: Tech Mahindra (YT))*
 
 ==> My step-by-step approach:
-1. **Confirm** – find it in the slow query log / monitoring. How slow? How often does it run?
-2. **Explain** – run `EXPLAIN ANALYZE`. Red flags: a full table scan, a huge rows estimate, an
-   extra sort or a temporary table.
-3. **Check the data** – did the table grow a lot? Are the table statistics stale? Is the query
-   waiting on **locks** from other transactions?
+1. **Confirm** – find it in the slow query log, MySQL `performance_schema` or PostgreSQL
+   `pg_stat_statements`. How slow? How often does it run?
+2. **Explain** – run `EXPLAIN ANALYZE`. Red flags: a full table scan (MySQL `type = ALL`,
+   PostgreSQL `Seq Scan`), a huge rows estimate, an extra sort or a temporary table.
+3. **Check the data** – did the table grow a lot? Are the table statistics stale (refresh with
+   MySQL `ANALYZE TABLE orders;` or PostgreSQL `ANALYZE orders;`)? Is the query waiting on
+   **locks** from other transactions?
 4. **Fix** – add or adjust an index, rewrite the query (no `SELECT *`, no function on an indexed
-   column, better `JOIN`), add pagination or caching.
+   column, better `JOIN`), add pagination.
 5. **Test** – on staging with production-like data; compare plan and time before/after.
 6. **Deploy and monitor** – make sure it stays fast.
 
@@ -89,18 +100,23 @@ In short: confirm → explain → check data and locks → fix → test → moni
 reading the whole table** – like the index at the back of a book.
 - No index → **full table scan** (reads every row).
 - With index → jumps almost straight to the matching rows.
-- Most indexes are **B-Trees** (sorted trees), so a lookup takes a few steps instead of a scan.
+- The default index in MySQL (InnoDB) and PostgreSQL is a **B-Tree** (sorted tree), so a lookup
+  takes a few steps instead of a scan.
 - Main types:
   - **Primary key** – created automatically on the primary key column.
   - **Unique** – also blocks duplicate values.
   - **Secondary** (normal) – on any column you search by.
   - **Composite** – on several columns, e.g. `(name, age)`.
-  - **Full-text** – for word search in text.
+  - **Full-text** – word search in text (MySQL `FULLTEXT`, PostgreSQL `GIN` on a `tsvector`).
+  - **Vector** (pgvector) – `HNSW` or `IVFFlat` for fast nearest-neighbour search on embeddings.
 - **Cost:** extra disk space and slower `INSERT` / `UPDATE` / `DELETE`, so don't index every column.
 
 ```sql
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_users_name_age ON users(name, age);   -- composite
+
+-- pgvector: index on an embedding column for cosine distance
+CREATE INDEX idx_docs_embedding ON documents USING hnsw (embedding vector_cosine_ops);
 ```
 
 In short: an index trades some write speed and disk for much faster reads.
@@ -118,7 +134,8 @@ In short: an index trades some write speed and disk for much faster reads.
 3. Usually **one composite index** beats three single-column ones. Order: **equality columns
    first, range column last** (columns after a range column in the index can't be used to
    narrow the search).
-4. Check existing indexes to avoid duplicates – every index slows down writes.
+4. Check existing indexes to avoid duplicates (MySQL `SHOW INDEX FROM users;`, PostgreSQL
+   `\d users`) – every index slows down writes.
 5. Run `EXPLAIN` again to confirm the improvement.
 
 ```sql
@@ -142,8 +159,8 @@ In short: EXPLAIN first, then usually one well-ordered composite index.
 ```sql
 CREATE INDEX idx_users_name ON users(name);
 EXPLAIN SELECT * FROM users WHERE name = 'Ravi';
--- before: full table scan, no index used
--- after:  index lookup using idx_users_name
+-- before: MySQL type = ALL / PostgreSQL Seq Scan (full table scan)
+-- after:  MySQL type = ref, key = idx_users_name / PostgreSQL Index Scan using idx_users_name
 ```
 
 In short: an index only helps the columns it is built on.
@@ -155,14 +172,17 @@ In short: an index only helps the columns it is built on.
 *(Asked 1×: Deloitte)*
 
 ==> You don't calculate it by hand – the **query optimizer estimates** it from rows to read,
-index use, disk I/O, CPU, joins and sorting. You can read the number:
-- **`EXPLAIN`** → the plan shows the **estimated cost** of each step and of the whole query.
-- **`EXPLAIN ANALYZE`** → estimated cost plus **actual** time and rows.
+index use, disk I/O, CPU, joins and sorting. You read the number from `EXPLAIN`:
+- **PostgreSQL** – every plan step shows `cost=startup..total`; the top line is the whole query.
+- **MySQL** – `EXPLAIN FORMAT=JSON` shows `query_cost`; `EXPLAIN ANALYZE` (MySQL 8.0.18+) shows
+  `cost` per step.
+- **`EXPLAIN ANALYZE`** → estimated cost plus **actual** time and rows (both databases).
 - The cost is a relative number – lower is cheaper. Use it to **compare** two versions of a query.
 
 ```sql
 EXPLAIN SELECT * FROM orders WHERE customer_id = 42;
--- plan output includes an estimated cost, e.g. cost = 1.20
+-- PostgreSQL: Index Scan using idx_orders_customer on orders (cost=0.29..8.31 rows=1 ...)
+-- MySQL (FORMAT=JSON): "query_cost": "0.35"
 ```
 
 In short: the optimizer gives the cost; EXPLAIN shows it so you can compare queries.
@@ -177,15 +197,28 @@ In short: the optimizer gives the cost; EXPLAIN shows it so you can compare quer
 table first, which index, how to join, and how many rows it expects.
 - See it with `EXPLAIN <query>` (or `EXPLAIN ANALYZE` for real timings).
 - What to look for:
-  - **Access type** → full table scan (bad) or index lookup / index range (good).
-  - **Index used** → the index the database actually picked.
-  - **Rows** → estimated rows to read.
-  - **Extra work** → an extra sort or temporary table is costly; reading only from the index
-    (covering index) is best.
+
+```text
++------------------+-------------------------------------+-------------------------------------+
+| What             | MySQL                               | PostgreSQL                          |
++==================+=====================================+=====================================+
+| Full table scan  | type = ALL (bad)                    | Seq Scan (bad on big tables)        |
++------------------+-------------------------------------+-------------------------------------+
+| Index used       | type = ref / range / const,         | Index Scan / Bitmap Index Scan      |
+|                  | key = index name                    | using index name                    |
++------------------+-------------------------------------+-------------------------------------+
+| Rows             | rows = estimated rows to read       | rows = estimated rows               |
++------------------+-------------------------------------+-------------------------------------+
+| Extra work       | Using filesort, Using temporary     | Sort, Hash nodes                    |
++------------------+-------------------------------------+-------------------------------------+
+| Best case        | Using index (covering index)        | Index Only Scan                     |
++------------------+-------------------------------------+-------------------------------------+
+```
 
 ```sql
 EXPLAIN SELECT name FROM users WHERE email = 'a@b.com';
--- plan: index lookup on users using idx_users_email, estimated rows = 1
+-- MySQL:      type = ref, key = idx_users_email, rows = 1
+-- PostgreSQL: Index Scan using idx_users_email on users (rows=1)
 ```
 
 In short: the plan tells you whether the database uses an index or scans everything.
@@ -199,7 +232,7 @@ In short: the plan tells you whether the database uses an index or scans everyth
 ==>
 ```text
 +--------------+------------------------------------+------------------------------------+
-|              | SQL                                | NoSQL                              |
+|              | SQL (MySQL, PostgreSQL)            | NoSQL                              |
 +==============+====================================+====================================+
 | Data shape   | Tables, rows, fixed schema         | Documents, key-value, graph;       |
 |              |                                    | flexible schema                    |
@@ -224,7 +257,7 @@ SELECT u.name, o.total FROM users u JOIN orders o ON o.user_id = u.id;
 
 ```js
 // NoSQL (document database): one document with orders embedded
-{ _id: 1, name: 'Ravi', orders: [{ total: 500 }, { total: 250 }] }
+{ id: 1, name: 'Ravi', orders: [{ total: 500 }, { total: 250 }] }
 ```
 
 In short: SQL = structure and consistency; NoSQL = flexibility and easy scale-out.
@@ -238,8 +271,11 @@ In short: SQL = structure and consistency; NoSQL = flexibility and easy scale-ou
 ==> Horizontal scaling = add **more database servers** instead of a bigger one.
 - **Read replicas** – one **primary** takes writes, **replicas** copy it and serve reads. Good
   when reads ≫ writes. Replicas can lag a little behind.
+  - MySQL: replicas copy the primary's **binary log (binlog)**.
+  - PostgreSQL: **streaming replication** sends the primary's **WAL** to the replicas.
 - **Sharding** – split rows across servers by a **shard key** (e.g. `user_id % 4` decides the
-  server). Each shard holds part of the data, so writes scale too.
+  server). Each shard holds part of the data, so writes scale too. MySQL and PostgreSQL don't
+  shard automatically, so the app (or a routing layer) picks the right server.
 
 In short: replicas scale reads, sharding scales reads and writes.
 
@@ -279,6 +315,10 @@ WHERE id IN (
 );                           -- deletes id 3, keeps id 1
 ```
 
+This works in **MySQL 8+** and **PostgreSQL**. The extra `SELECT id FROM (...) t` wrapper is
+needed in MySQL, because MySQL doesn't let you select directly from the table you are deleting
+from.
+
 In short: find with GROUP BY + HAVING, then delete every row except the first in each group.
 
 ---
@@ -287,8 +327,10 @@ In short: find with GROUP BY + HAVING, then delete every row except the first in
 
 *(Asked 1×: Interview, no company)*
 
-==> A **stored procedure** is named SQL code saved **inside the database**. You run it with `CALL`
-(MySQL). It can take **IN**, **OUT** and **INOUT** parameters.
+==> A **stored procedure** is named SQL code saved **inside the database**. You run it with `CALL`.
+It can take **IN**, **OUT** and **INOUT** parameters.
+
+**MySQL:**
 
 ```sql
 DELIMITER //   -- so the ; inside the body doesn't end the CREATE statement
@@ -310,44 +352,27 @@ CALL GetOrdersByCustomer(42, @total);   -- returns the customer's orders
 SELECT @total;                          -- e.g. 1250.00
 ```
 
+**PostgreSQL** (procedures from version 11; the body is written in PL/pgSQL):
+
+```sql
+CREATE PROCEDURE get_customer_total(IN p_customer_id INT, INOUT p_total NUMERIC)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  SELECT COALESCE(SUM(amount), 0) INTO p_total
+  FROM orders
+  WHERE customer_id = p_customer_id;
+END;
+$$;
+
+CALL get_customer_total(42, NULL);      -- p_total = 1250.00
+```
+
 In short: saved, parameterised SQL you run with CALL.
 
 ---
 
-##### 13. MongoDB aggregation and $lookup
-
-*(Asked 1×: Capsitech)*
-
-==> **Aggregation** = a **pipeline of stages**; each stage takes documents, changes them, and
-passes them on. Think of it as SQL `WHERE` → `JOIN` → `GROUP BY` → `ORDER BY`.
-- **`$match`** → filter (like `WHERE`)
-- **`$lookup`** → join another collection (like `LEFT JOIN`); result is an **array**
-- **`$unwind`** → turn that array into one document per element
-- **`$group`** → group and `$sum` / `$avg` / `$count` (like `GROUP BY`)
-- **`$project`** → pick or rename fields; **`$sort`**, **`$limit`**
-
-```js
-db.orders.aggregate([
-  { $match: { status: 'paid' } },
-  { $lookup: {
-      from: 'users',
-      localField: 'userId',
-      foreignField: '_id',
-      as: 'user'
-  } },
-  { $unwind: '$user' },
-  { $group: { _id: '$user.name', totalSpent: { $sum: '$amount' } } },
-  { $sort: { totalSpent: -1 } }
-]);
-// Output:
-// [ { _id: 'Ravi', totalSpent: 4200 }, { _id: 'Asha', totalSpent: 1800 } ]
-```
-
-In short: aggregation is a stage-by-stage pipeline; $lookup is MongoDB's LEFT JOIN.
-
----
-
-##### 14. Why do we use Redis?
+##### 13. Why do we use Redis?
 
 *(Asked 1×: EarlyCoder 5-yr Node (YT))*
 
@@ -385,7 +410,7 @@ Ordered by topic priority: questions from the most-asked topics come first.
 
 ---
 
-##### 15. What is the N+1 query problem and how do you fix it?
+##### 14. What is the N+1 query problem and how do you fix it?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -411,6 +436,57 @@ SELECT p.*, u.name FROM posts p JOIN users u ON u.id = p.user_id;
 ```
 
 In short: replace many small queries with one JOIN or one batched IN query.
+
+---
+
+##### 15. What is lazy loading and eager loading? What is the difference?
+
+*(Not asked in a real interview yet)*
+
+==> Both are ways to load **related data**, for example a user's posts.
+- **Lazy loading** – related data is loaded **only when you access it**.
+- **Eager loading** – related data is loaded **in advance**, together with the main data.
+
+```text
++--------------------------------------+--------------------------------------+
+| Lazy Loading                         | Eager Loading                        |
++======================================+======================================+
+| Loads related data when accessed     | Loads related data in advance        |
++--------------------------------------+--------------------------------------+
+| Data is fetched on demand            | Data is fetched beforehand           |
++--------------------------------------+--------------------------------------+
+| Can cause N+1 queries                | Helps prevent N+1 queries            |
++--------------------------------------+--------------------------------------+
+| Useful when related data may not     | Useful when related data is          |
+| be needed                            | definitely needed                    |
++--------------------------------------+--------------------------------------+
+| Example: $user->posts                | Example: User::with('posts')->get()  |
++--------------------------------------+--------------------------------------+
+```
+
+```php
+// Lazy loading: 1 query for users + 1 query per user for posts (N+1)
+$users = User::all();
+foreach ($users as $user) {
+    echo $user->posts->count();
+}
+
+// Eager loading: 2 queries in total, whatever the number of users
+$users = User::with('posts')->get();
+foreach ($users as $user) {
+    echo $user->posts->count();
+}
+```
+
+**Easy way to remember:**
+- **Lazy loading:** "I need the data now, so fetch it now."
+- **Eager loading:** "I know I'll need the data, so fetch it beforehand."
+
+**Interview answer:**
+
+"Lazy loading fetches related data only when we access it, whereas eager loading fetches related
+data in advance. Lazy loading can cause the N+1 Query problem when used inside loops. In Laravel,
+we use with() for eager loading to reduce unnecessary database queries."
 
 ---
 
@@ -461,79 +537,14 @@ async function getUser(id) {
 In short: in-memory for one instance, Redis for many; cache-aside = cache → else DB → fill cache;
 invalidate with TTL plus delete-on-write.
 
----
-
-##### 17. MongoDB: when do you embed and when do you reference? (populate)
-
-*(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
-
-==> **Embed** = put related data inside the same document. **Reference** = store only the other
-document's `_id` and look it up when needed.
-- **Embed** when data is read together, it's **one-to-few** (e.g. a user's addresses), and it
-  won't grow without limit.
-- **Reference** when it's **one-to-many / many-to-many** with large or growing data (user →
-  orders, post → thousands of comments), shared by many documents, or updated on its own.
-- A MongoDB document has a **16 MB limit**, so never embed an unbounded array.
-- Mongoose **`populate()`** swaps a referenced `_id` for the real document (it runs an extra
-  query behind the scenes).
-
-```js
-const postSchema = new mongoose.Schema({
-  title: String,
-  tags: [String],                                                // embedded
-  author: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // reference
-});
-
-const post = await Post.findById(id).populate('author', 'name email');
-// Output: { title: 'Hello', tags: ['db'], author: { _id: ..., name: 'Ravi', email: 'r@x.com' } }
-```
-
-In short: embed small data you read together; reference big, growing or shared data and populate it.
-
----
-
-##### 18. What is Mongoose? (schema, model, validation)
-
-*(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
-
-==> **Mongoose** is an **ODM** (Object Data Modeling) library for using MongoDB from Node.js.
-MongoDB itself is schema-less; Mongoose adds structure on top.
-- **Schema** – defines fields, types, defaults and rules.
-- **Model** – a class built from a schema; you use it for CRUD (`User.find()`, `User.create()`).
-- **Validation** – built-in `required`, `min`, `max`, `enum`, `match`, plus custom validators.
-  Note: `unique` is **not** a validator – it creates a unique **index** in MongoDB.
-- **Extras** – middleware/hooks (`pre('save')`), virtuals, `populate`, timestamps, type casting.
-
-```js
-const userSchema = new mongoose.Schema({
-  name:  { type: String, required: true, trim: true },
-  email: { type: String, required: true, unique: true, lowercase: true },
-  age:   { type: Number, min: 18 },
-  role:  { type: String, enum: ['user', 'admin'], default: 'user' },
-}, { timestamps: true });
-
-const User = mongoose.model('User', userSchema);
-
-await User.create({ name: 'Saurabh', email: 'S@x.com', age: 25 });
-// saved as email: 's@x.com', role: 'user', plus createdAt / updatedAt
-
-await User.create({ name: 'Kid', email: 'k@x.com', age: 12 });
-// ValidationError: Path `age` (12) is less than minimum allowed value (18).
-```
-
-Validation runs on `save()` / `create()` by default; for `updateOne` /
-`findOneAndUpdate` pass `{ runValidators: true }`.
-
-In short: Mongoose gives MongoDB schemas, models, validation and helpers like populate and hooks.
-
 ======================================================================================================================================
 
 ## What to study first
 
 ```
-SQL vs NoSQL                     (know which database fits which job)
+SQL vs NoSQL                     (know when MySQL / PostgreSQL fit)
    ↓
-Indexing                         (the #1 tool for speed)
+Indexing                         (the #1 tool for speed; HNSW / IVFFlat for pgvector)
    ↓
 Query execution plan & cost      (EXPLAIN shows if indexes are used)
    ↓
@@ -541,12 +552,12 @@ Query optimization               (find slow queries and fix them)
    ↓
 Writing SQL                      (duplicates, stored procedures)
    ↓
-MongoDB aggregation, Redis       (NoSQL joins and caching)
+Redis                            (caching in front of the database)
    ↓
 Scaling, replication & partitioning
 ```
 
 Indexing and the execution plan are the foundation: almost every "slow query" answer is "run
 EXPLAIN, then fix the index".
-Query optimization builds on both. Redis caching and horizontal scaling are the next step when one
-well-tuned database is not enough.
+Query optimization builds on both. Redis caching and horizontal scaling are the next step when one well-tuned
+database is not enough.
