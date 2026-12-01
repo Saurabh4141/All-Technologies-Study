@@ -1075,7 +1075,7 @@ In short: request in → middleware → logic → response out.
 2. **Middleware** – JWT auth, role checks, validation (Joi), rate limiting, logging.
 3. **Controllers** – read `req`, call the service, send `res`.
 4. **Services** – business logic.
-5. **Models / repositories** – DB access (Mongoose / Sequelize / mysql2).
+5. **Models / repositories** – DB access (Sequelize / mysql2).
 6. **Central error handler** – one place that returns consistent JSON errors.
 7. **Config** in `.env`, Swagger docs, Jest + Supertest tests.
 
@@ -1414,49 +1414,57 @@ handling.
 
 ---
 
-##### 48. Write a GET API that queries MongoDB and finds the employee with a given id
+##### 48. Write a GET API that queries MySQL and finds the employee with a given id
 
 *(Asked 1×: Bajaj Finserv)*
 
-==> Use **Express** for the route and **Mongoose** for MongoDB. Steps: read `req.params.id`, check
-it is a valid **ObjectId**, call `findById`, and return 404 if nothing comes back.
+==> Use **Express** for the route and **`mysql2`** for MySQL. Steps: read `req.params.id`, check
+it is a valid **number**, run a **parameterized `SELECT`**, and return 404 if no row comes back.
 
 ```js
 const express = require('express');
-const mongoose = require('mongoose');
+const mysql = require('mysql2/promise');
 
-const Employee = mongoose.model('Employee', new mongoose.Schema({
-  name: String,
-  department: String,
-  salary: Number,
-}));
+const pool = mysql.createPool({
+  host: 'localhost',
+  user: 'root',
+  password: process.env.DB_PASSWORD,
+  database: 'company',
+});
 
 const app = express();
 
 app.get('/employees/:id', async (req, res) => {
   try {
-    const { id } = req.params;
-    if (!mongoose.Types.ObjectId.isValid(id)) {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
       return res.status(400).json({ message: 'Invalid id' });
     }
-    const employee = await Employee.findById(id);
-    if (!employee) return res.status(404).json({ message: 'Employee not found' });
-    res.json(employee);
+
+    const [rows] = await pool.query(
+      'SELECT id, name, department, salary FROM employees WHERE id = ?',
+      [id]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ message: 'Employee not found' });
+    }
+    res.json(rows[0]);
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
 });
 
-mongoose.connect('mongodb://localhost:27017/company')
-  .then(() => app.listen(3000, () => console.log('Running on 3000')));
+app.listen(3000, () => console.log('Running on 3000'));
 ```
 
 Expected responses:
-- `GET /employees/665f1c...` (exists)  → `200 { "_id": "...", "name": "Amit", ... }`
-- `GET /employees/abc`                 → `400 { "message": "Invalid id" }`
-- Valid id but no record               → `404 { "message": "Employee not found" }`
+- `GET /employees/1` (exists)    → `200 { "id": 1, "name": "Amit", "department": "IT", "salary": 50000 }`
+- `GET /employees/abc`           → `400 { "message": "Invalid id" }`
+- `GET /employees/999` (no row)  → `404 { "message": "Employee not found" }`
 
-In short: validate id → `findById` → 400 / 404 / 200, wrapped in try/catch.
+In short: validate id → parameterized `SELECT ... WHERE id = ?` → 400 / 404 / 200, wrapped in
+try/catch.
 
 ---
 
@@ -2778,7 +2786,7 @@ exit and signals.
 ```js
 // .env
 // PORT=3000
-// DB_URL=mongodb://localhost/test
+// DB_URL=mysql://root:secret@localhost:3306/test
 
 require('dotenv').config();
 console.log(typeof process.env.PORT);           // Output: string
