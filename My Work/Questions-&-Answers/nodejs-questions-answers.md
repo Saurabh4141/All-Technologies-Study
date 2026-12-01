@@ -1464,24 +1464,17 @@ Node.js handle multiple operations without blocking the main JavaScript thread.
 
 *(Asked 1×: One97 Paytm)*
 
-==> In Node, code mostly runs **in response to events** – a request arrives, a file finishes
-reading, a timer fires – instead of running top to bottom and waiting.
-- You register a callback (a **listener**); the **event loop** calls it when the event happens.
-- Many core objects are **EventEmitters**: `http.Server` ('request'), streams ('data', 'end'),
-  `process` ('exit').
-- The `events` module lets you create your own events.
+==> Node.js is a JavaScript runtime built on Chrome's V8 engine that allows us to run JavaScript
+outside the browser, mainly for backend development.
 
-```js
-const EventEmitter = require('events');
-const emitter = new EventEmitter();
+Node.js follows an **event-driven model**, which means code executes in response to events rather
+than waiting for each operation to finish.
 
-emitter.on('orderPlaced', (id) => console.log('Send email for order', id)); // listener
-emitter.emit('orderPlaced', 101);                                           // fire event
-// Output: Send email for order 101
-```
-
-In short: "when X happens, run this function" – that's how one Node thread handles many things
-without blocking.
+- We register callback functions (listeners) to handle events.
+- When an event occurs, the event loop helps execute the corresponding callback.
+- For example, when an HTTP request arrives or a file finishes reading, the corresponding
+  callback is executed.
+- Node.js uses the `EventEmitter` class to create and handle custom events.
 
 ---
 
