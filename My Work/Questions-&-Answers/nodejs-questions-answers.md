@@ -805,11 +805,11 @@ In short: `express.json()` + one route per HTTP method + proper status codes.
 
 *(Asked 1×: Tech Mahindra (YT))*
 
-==>  "Mainly **Express.js**, because it's lightweight and has a huge middleware
-ecosystem. I also know **NestJS**, which adds TypeScript, modules and dependency injection for
-bigger projects."
+==> I have mainly used **Express.js** for my Node.js projects and microservices. It is
+lightweight, flexible, and has a large middleware ecosystem, which makes it easy to build REST
+APIs and backend services.
 
-In short: Express for most services, NestJS when the project needs strong structure.
+**In short:** I mainly use Express.js for building Node.js applications and APIs.
 
 ---
 
