@@ -1473,7 +1473,8 @@ workers for heavy CPU.
 *(Asked 1×: Persistent Systems)*
 
 ==> **libuv** is the C library inside Node that gives it the **event loop** and **async I/O**.
-- It runs the **event loop** phases: timers → pending callbacks → poll → check → close.
+- It runs the **event loop** phases: 
+  timers → pending (system-level callbacks) → poll (I/O callbacks) → check (`setImmediate` callbacks) → close (close event callbacks).
 - **Network I/O** (sockets, HTTP) uses the OS's own async system (epoll on Linux, kqueue on
   macOS, IOCP on Windows) – it does NOT use the thread pool.
 - It has a **thread pool** (default **4** threads, change with `UV_THREADPOOL_SIZE`) for work
