@@ -326,40 +326,43 @@ In short: Node doesn't wait for I/O, so one thread can juggle thousands of reque
 ==> 
 
 ```text
-+-------------------------------------+--------------------------------------------+
-| Module                              | Why I use it                               |
-+=====================================+============================================+
-| `express`                           | Web framework – routing, middleware and    |
-|                                     | easy request/response handling; much less  |
-|                                     | code than the plain `http` module          |
-+-------------------------------------+--------------------------------------------+
-| `nodemon`                           | Dev tool – restarts the server             |
-|                                     | automatically when a file changes          |
-+-------------------------------------+--------------------------------------------+
-| `dotenv`                            | Loads config/secrets from a `.env` file    |
-|                                     | into `process.env`                         |
-+-------------------------------------+--------------------------------------------+
-| `jsonwebtoken`                      | Create and verify JWT tokens for auth      |
-+-------------------------------------+--------------------------------------------+
-| `bcrypt`                            | Hash passwords                             |
-+-------------------------------------+--------------------------------------------+
-| `mysql2` / `pg` / `sequelize`       | Talk to the database – `mysql2` for MySQL, |
-|                                     | `pg` for PostgreSQL; `sequelize` is an ORM |
-|                                     | that works with both                       |
-+-------------------------------------+--------------------------------------------+
-| `cors`                              | Allow requests from other origins (front   |
-|                                     | end)                                       |
-+-------------------------------------+--------------------------------------------+
-| `helmet`                            | Adds security HTTP headers                 |
-+-------------------------------------+--------------------------------------------+
-| `joi` / `express-validator`         | Validate request data                      |
-+-------------------------------------+--------------------------------------------+
-| `axios`                             | Call other APIs                            |
-+-------------------------------------+--------------------------------------------+
-| `winston` / `morgan`                | Logging                                    |
-+-------------------------------------+--------------------------------------------+
-| `jest` / `mocha`                    | Unit testing                               |
-+-------------------------------------+--------------------------------------------+
++---------------------------------+------------------------------------------+--------------------------------+
+| Module                          | Why I use it                             | How to install                 |
++=================================+==========================================+================================+
+| `express`                       | Web framework – routing, middleware and  | npm install express            |
+|                                 | easy request/response handling; much     |                                |
+|                                 | less code than the plain `http` module   |                                |
++---------------------------------+------------------------------------------+--------------------------------+
+| `nodemon`                       | Dev tool – restarts the server           | npm install -D nodemon         |
+|                                 | automatically when a file changes        |                                |
++---------------------------------+------------------------------------------+--------------------------------+
+| `dotenv`                        | Loads config/secrets from a `.env` file  | npm install dotenv             |
+|                                 | into `process.env`                       |                                |
++---------------------------------+------------------------------------------+--------------------------------+
+| `jsonwebtoken`                  | Create and verify JWT tokens for auth    | npm install jsonwebtoken       |
++---------------------------------+------------------------------------------+--------------------------------+
+| `bcrypt`                        | Hash passwords                           | npm install bcrypt             |
++---------------------------------+------------------------------------------+--------------------------------+
+| `mysql2` / `pg` / `sequelize`   | Talk to the database                     | npm install mysql2             |
+|                                 |                                          | npm install pg                 |
+|                                 |                                          | npm install sequelize          |
++---------------------------------+------------------------------------------+--------------------------------+
+| `cors`                          | Allow requests from other origins (front | npm install cors               |
+|                                 | end)                                     |                                |
++---------------------------------+------------------------------------------+--------------------------------+
+| `helmet`                        | Adds security HTTP headers               | npm install helmet             |
++---------------------------------+------------------------------------------+--------------------------------+
+| `joi` / `express-validator`     | Validate request data                    | npm install joi                |
+|                                 |                                          | npm install express-validator  |
++---------------------------------+------------------------------------------+--------------------------------+
+| `axios`                         | Call other APIs                          | npm install axios              |
++---------------------------------+------------------------------------------+--------------------------------+
+| `winston` / `morgan`            | Logging                                  | npm install winston            |
+|                                 |                                          | npm install morgan             |
++---------------------------------+------------------------------------------+--------------------------------+
+| `jest` / `mocha`                | Dev tool – Unit testing                  | npm install -D jest            |
+|                                 |                                          | npm install -D mocha           |
++---------------------------------+------------------------------------------+--------------------------------+
 ```
 
 Why **nodemon**: without it you stop and restart `node app.js` after every change. nodemon
