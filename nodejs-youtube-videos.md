@@ -4,6 +4,9 @@ One video per question for Q54 onwards in
 [nodejs-questions-answers.md](My%20Work/Questions-&-Answers/nodejs-questions-answers.md).
 Indian creators / Hindi videos chosen where possible.
 
+**▶ [Play all 37 videos in order (Q54 → Q92)](https://www.youtube.com/watch_videos?video_ids=NvXOWz0OV6Y,y0aTs56DJWk,WS352jTTkPU,UUddpbgPEJM,dcroxRr8uJc,BKFAW-87rUI,iGgzRJFrxoo,6MJkepwuMk8,eQgWsme6VdI,bU69doALJGU,u0JPd_fvs6E,xrPc_VQpIkM,U3S3IKm9Zpo,ZKYXX2F-Mkg,bKLL9ZbMvAc,PzLWo3rf89g,n8EV0fSQ4EE,ohIAiuHMKMI,k-RD9YlA9N8,FrZV3Z0X-yo,PrmQrzjhcM8,7gwc-1czolw,HNk0VIuSZ3o,m2q1Cevl_qw,udvGMDVyz84,QEJ8zko7-08,64LJJhT6Ybo,uEc6QzQWQhU,7QBb6n-Wj3A,JoPZ9gEvpz8,zRIolvyh5ic,fMtiHOIt0u8,ikocnqQcdXU,o-LNyW0G88o,6rfBgphiCWM,YazJFb_i4A0,9X24DupMJFo)**
+– opens a YouTube playlist that plays the videos one after another (works on phone too).
+
 | Q | Topic | Video | Creator |
 |---|---|---|---|
 | 54 | setTimeout vs setImmediate | [setImmediate, setTimeout and process.nextTick](https://www.youtube.com/watch?v=NvXOWz0OV6Y) · 9 min | Pepcoding |
