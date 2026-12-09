@@ -8,13 +8,13 @@ Q numbers below match that file.
 
 ## The 5 videos (in watch order)
 
-### 1. [All AI Concepts in One Video (Animated) | Zero to Transformers & LLMs](https://www.youtube.com/watch?v=CLn76c8ESq4)
+### 1. [AI Complete OneShot Course for Beginners | Learn AI & ML Fundamentals from Scratch](https://www.youtube.com/watch?v=D1eL1EnxXXQ)
 
-CodeWithHarry · 56 min · Hindi
+Apna College · 66 min · Hindi
 
-- How ML works, supervised / unsupervised learning, neural networks, transformers &
-  self-attention, how LLMs work, prompting vs RAG vs fine-tuning, AI agents, MCP
-- **Covers:** Q1, Q23, Q57, Q58, Q75, Q80 (basics)
+- Beginner overview of AI and ML fundamentals (the video has no chapter list, so exact
+  topics are not confirmed)
+- **Covers (basics):** Q57, Q58, Q75 – for MCP (Q23) see the extra MCP video below
 
 ### 2. [I Faced 20+ MNC AI Interviews — 100+ Questions They Asked (Part 1)](https://www.youtube.com/watch?v=QqagUPASVQc)
 
