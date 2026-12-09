@@ -1,5 +1,9 @@
 ZIP/
 *.zip
 
-# Listen audio builder (local only, not committed)
-My Work/Listen/
+# Listen audio builder: keep it local, but ALWAYS commit the final MP3s in audio/
+# (the per-question cache in audio/parts/ stays local)
+My Work/Listen/*
+!My Work/Listen/audio/
+My Work/Listen/audio/*
+!My Work/Listen/audio/*.mp3
