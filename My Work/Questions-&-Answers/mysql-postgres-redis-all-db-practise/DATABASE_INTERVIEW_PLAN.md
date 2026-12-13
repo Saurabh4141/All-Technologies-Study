@@ -411,23 +411,60 @@ An index is like the index at the back of a book. The database can jump straight
 
 **ANS :**
 
-A composite index is an index on more than one column, like `(a, b)`. **Yes, order matters.** It works like a phone book sorted by last name, then first name.
-- It helps: `WHERE a = ?`, `WHERE a = ? AND b = ?`, `WHERE a = ? ORDER BY b`
-- It does **not** help: `WHERE b = ?` alone. This is the **leftmost prefix rule**.
+A composite index is a **single index created on two or more columns**, like `(a, b)`.
+
+**Yes, column order matters.** The index sorts data by column `a` first and then by column `b` within each value of `a`. It works like a phone book sorted by last name, then first name.
+
+Example:
+
+CREATE INDEX idx_emp ON employees(a, b);
+
+- **Efficient:** `WHERE a = ?`
+- **Efficient:** `WHERE a = ? AND b = ?`
+- **Efficient:** `WHERE b = ? AND a = ?`
+- **Efficient:** `WHERE a = ? ORDER BY b`
+- **Generally less efficient:** `WHERE b = ?` alone.
+
+This is called the **Leftmost Prefix Rule**.
+
+**Note:** The column order in the `CREATE INDEX` statement matters, not the order of conditions in the `WHERE` clause.
+
 
 **Q. Which index would you create for this query: `WHERE customer_id = ? AND status = ? ORDER BY created_at DESC`?**
 
-**ANS :** `(customer_id, status, created_at)`. Columns used with `=` go first. The sort column goes last.
+**ANS :** 
 
-**Q. When does the database NOT use an index, even if one exists?**
+I would create a **composite index** on `(customer_id, status, created_at DESC)`.
+
+CREATE INDEX idx_orders ON orders(customer_id, status, created_at DESC);
+
+**Why this order?**
+
+- `customer_id` — filters records by customer.
+- `status` — filters records by status.
+- `created_at DESC` — returns matching records in descending order without additional sorting.
+
+**General rule:** Place equality filter columns first, followed by the sorting column.
+
+Since both `customer_id` and `status` use equality conditions, their positions can also be swapped for this particular query. Choose their order based on other frequently executed queries.
+
+
+**Q. When and Why does the database ignore an existing index?**
 
 **ANS :**
 
-- A function on the column: `WHERE LOWER(email) = ?` → fix with an index on `LOWER(email)`.
-- `LIKE '%abc'` (starts with %).
-- Type mismatch: comparing a number column with a string.
-- The column has very few different values (like true/false), so the index doesn't help much.
-- The table is very small, so a full scan is faster anyway.
+- **Function on an indexed column:** `WHERE LOWER(email) = ?`
+- **Leading wildcard:** `WHERE name LIKE '%abc'`
+- **Data type mismatch:** Comparing columns and values of different data types may cause implicit type conversion.
+- **Low cardinality:** The column has very few distinct values, like `true/false`.
+- **Small table:** Scanning the entire table may be faster than using an index.
+- **Too many matching rows:** When the query returns a large percentage of the table.
+- **Leftmost prefix rule:** Searching only column `b` when the composite index is `(a, b)` may be inefficient.
+- **Arithmetic operations:** `WHERE salary + 1000 = 50000` instead of `WHERE salary = 49000`.
+
+**Note:** Creating an index does not guarantee that the database will use it. The query optimizer chooses the execution plan with the lowest estimated cost.
+
+
 
 **Q. What is a covering index?**
 
@@ -437,9 +474,9 @@ A composite index is an index on more than one column, like `(a, b)`. **Yes, ord
 
 **ANS :**
 
-- **Clustered:** the table rows are stored in the order of this index. Only one per table. In MySQL InnoDB, the primary key is always the clustered index.
-- **Non-clustered:** a separate structure that points to the rows. You can have many.
-- **PostgreSQL:** all indexes are non-clustered.
+- **Clustered Index:** Stores the actual table data in index order. A table can have only one clustered index. In MySQL InnoDB, the primary key is the clustered index if defined.
+- **Non-Clustered Index:** Stores indexed column values and references to the actual rows separately. A table can have multiple non-clustered indexes.
+- **PostgreSQL:** All indexes are non-clustered because table data and indexes are stored separately.
 
 ---
 
@@ -447,25 +484,70 @@ A composite index is an index on more than one column, like `(a, b)`. **Yes, ord
 
 **Q. What is a transaction?**
 
-**ANS :** A group of SQL steps that must all succeed together. Example: a money transfer. Take money from account A and add it to account B. If one step fails, both are cancelled (ROLLBACK).
+**ANS:** A transaction is a group of database operations executed as a single unit. Either all operations succeed or none of them are applied.
+
+**Example:** Transferring money from account A to account B.
+
+- Deduct money from account A.
+- Add money to account B.
+- If both operations succeed, save the changes (COMMIT).
+- If any operation fails, undo all the changes (ROLLBACK).
+
+A transaction helps maintain data consistency and integrity.
+
 
 **Q. What is ACID?**
 
 **ANS :**
 
-- **Atomicity:** all steps happen, or none happen.
-- **Consistency:** data always follows the rules (constraints, foreign keys).
-- **Isolation:** transactions running at the same time don't mess up each other's data.
-- **Durability:** once committed, data is safe even if the server crashes.
+**Q. What is ACID?**
+
+**ANS:** ACID is a set of four properties that ensure database transactions are safe, reliable, and consistent.
+
+- **Atomicity (All or Nothing):** Either all operations in a transaction succeed, or all changes are rolled back.
+  - Example: If money is deducted from account A but fails to reach account B, the deduction is cancelled.
+
+- **Consistency (Follow the Rules):** A transaction must follow all database constraints and maintain valid data.
+  - Example: If a database rule prevents negative balances, a transaction cannot violate that rule.
+
+- **Isolation (Independent Transactions):** When multiple transactions run at the same time, isolation controls how they interact to prevent unwanted interference.
+  - Example: Two users trying to purchase the last available product should not both succeed when proper concurrency control is used.
+
+- **Durability (Permanent Changes):** Once a transaction is successfully committed, its changes are preserved even if the database server crashes.
+  - Example: A successful money transfer remains saved even after a server restart.
+
+**Easy way to remember:**
+
+- Atomicity   → Prevents incomplete transactions.
+- Consistency → Prevents invalid data.
+- Isolation   → Prevents unwanted transaction interference.
+- Durability  → Prevents loss of committed data.
+
 
 **Q. What problems can happen when transactions run at the same time?**
 
-**ANS :**
+**ANS:** When multiple transactions access or modify the same data simultaneously, the following problems can occur:
 
-- **Dirty read:** you read data that another transaction changed but hasn't committed. It may still roll back.
-- **Non-repeatable read:** you read the same row twice and get different values, because someone updated it in between.
-- **Phantom read:** you run the same query twice and get new or missing rows, because someone inserted or deleted in between.
-- **Lost update:** two people read the same value and both save. One update is lost.
+- **Dirty Read (Reading uncommitted data):** A transaction reads data modified by another transaction before it is committed.
+  - Example: Transaction A changes salary from 50,000 to 60,000. Transaction B reads 60,000, but Transaction A rolls back. Transaction B has read invalid data.
+
+- **Non-Repeatable Read (Same row, different values):** A transaction reads the same row twice but gets different values because another transaction updated and committed that row in between.
+  - Example: The first read returns a salary of 50,000, but the second read returns 60,000.
+
+- **Phantom Read (Same query, different rows):** A transaction executes the same query twice but gets new or missing rows because another transaction inserted or deleted matching records and committed.
+  - Example: The first query returns 10 employees, but the second query returns 11 employees.
+
+- **Lost Update (Overwriting another update):** Two transactions read the same value and update it independently. One transaction overwrites the changes made by the other.
+  - Example: The initial stock is 10. Transaction A sells 2 items, and Transaction B sells 3 items. Both read stock as 10. A saves 8, and B saves 7. The final stock becomes 7 instead of 5.
+
+**Easy way to remember:**
+
+- Dirty Read          → Reading uncommitted data.
+- Non-Repeatable Read → Same row, different values.
+- Phantom Read        → Same query, different rows.
+- Lost Update         → One update overwrites another.
+
+These problems can be controlled using appropriate transaction isolation levels, locking, and atomic updates.
 
 **Q. What are isolation levels?**
 
