@@ -1,10 +1,5 @@
 # Database Interview Plan — Backend Developer (5 years, Node.js + PostgreSQL/MySQL)
 
-My private notes. Git ignores this file.
-
-Review note: Priorities are recommendations, not verified interview-frequency statistics. Project stories are examples; verify every claim against actual implementation. SQL examples assume modern PostgreSQL and MySQL 8+ unless noted; they have not been execution-tested.
-
-This file is sorted by **recommended study priority (not measured interview frequency)**:
 
 | Level | Meaning | Time to give |
 |---|---|---|
