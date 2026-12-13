@@ -601,27 +601,80 @@ LIMIT 20;
 
 **Q. What is normalization? Explain 1NF, 2NF and 3NF.**
 
-**ANS :**
+**ANS:** Normalization is the process of organizing database tables to reduce duplicate data, avoid data inconsistencies, and improve data integrity.
 
-Normalization means arranging tables so that the same data is not repeated.
-- **1NF:** each cell has one value (no lists like "red,blue" in one cell).
-- **2NF:** 1NF + every column depends on the **whole** primary key, not just part of it.
-- **3NF:** 2NF + no column depends on another non-key column. Example: don't keep `dept_name` in `employees`. Keep only `dept_id`.
+- **1NF (First Normal Form):** Each cell must contain a single value, not multiple values or lists.
+  - Example: Do not store multiple phone numbers in a single column value.
+
+- **2NF (Second Normal Form):** The table must be in 1NF, and every non-key column must depend on the entire key, not just part of it.
+  - Example: If the composite key is (student_id, course_id), student_name should be stored in a separate students table because it depends only on student_id.
+  - Removes partial dependency.
+
+- **3NF (Third Normal Form):** The table must be in 2NF, and non-key columns should not depend on other non-key columns.
+  - Example: Store dept_name in the departments table instead of the employees table because dept_name depends on dept_id.
+  - Removes transitive dependency.
+
+**Easy way to remember:**
+
+- 1NF → One value per cell.
+- 2NF → Depend on the whole key.
+- 3NF → No dependency between non-key columns.
 
 **Q. When would you denormalize?**
 
-**ANS :** When reads are very heavy and joins are slow, like reports and dashboards. You copy some data to avoid joins, but then you must keep the copies in sync.
+**ANS:** Denormalization is the process of intentionally storing duplicate or precomputed data to improve read performance and reduce the need for JOIN operations.
+
+We use denormalization when:
+
+- Read operations are much more frequent than write operations.
+- Multiple JOINs are slowing down queries.
+- Reports and dashboards require faster data retrieval.
+- Frequently calculated values need to be stored instead of calculated repeatedly.
+
+**Example:**
+
+In a normalized database, the `employees` table stores only `dept_id`. To get the department name, we need to JOIN the `departments` table.
+
+In a denormalized database, we store both `dept_id` and `dept_name` in the `employees` table to avoid the JOIN.
+
 
 **Q. How do you make a many-to-many relationship?**
 
-**ANS :** With a junction table. Example: `student_courses(student_id, course_id)` with `PRIMARY KEY (student_id, course_id)`.
+**ANS:** A many-to-many relationship is created using a third table called a **junction table** (also known as a bridge or mapping table).
+
+**Example:** A student can enroll in multiple courses, and a course can have multiple students.
+
+We create three tables:
+
+- `students` — stores student details.
+- `courses` — stores course details.
+- `student_courses` — connects students and courses.
+
+```sql
+CREATE TABLE student_courses (
+    student_id INT,
+    course_id INT,
+    PRIMARY KEY (student_id, course_id),
+    FOREIGN KEY (student_id) REFERENCES students(id),
+    FOREIGN KEY (course_id) REFERENCES courses(id)
+);
+```
+
+- Both columns are foreign keys that connect the two tables.
+- Together, they form a composite primary key to prevent duplicate relationships.
+- The junction table converts a many-to-many relationship into two one-to-many relationships.
 
 **Q. SQL vs NoSQL — when would you use which?**
 
-**ANS :**
+**ANS:**
 
-- **SQL** (PostgreSQL, MySQL): related data, transactions, strong consistency. Example: orders, payments, users.
-- **NoSQL** (MongoDB, Redis, Cassandra): flexible structure, very large scale, simple key lookups. Example: cache, logs, sessions.
+- **SQL (MySQL, PostgreSQL):** Use when data is structured, has relationships, requires JOINs, ACID transactions, and strong consistency.
+  - Example: Banking, payments, orders, inventory.
+
+- **NoSQL (MongoDB, Redis, Cassandra):** Use when data requires a flexible structure, fast key-based access, or easy horizontal scaling.
+  - Example: Caching, sessions, logs, product catalogs.
+
+**Note:** The choice depends on application requirements, data structure, and access patterns.
 
 **Q. Design the database for an e-commerce website.**
 
@@ -648,7 +701,16 @@ Points to say:
 
 **Q. What is Redis and what have you used it for?**
 
-**ANS :** Redis is an in-memory key-value store, so it is very fast. Uses: caching (your main use), sessions, rate limiting, pub/sub, job queues (BullMQ).
+**ANS:** Redis is an in-memory key-value data store. It is very fast because it primarily stores and accesses data in RAM instead of disk.
+
+**Common use cases:**
+- **Caching:** Stores frequently accessed data to reduce database queries.
+- **Session Management:** Stores user session data.
+- **Rate Limiting:** Limits the number of requests a user can make.
+- **Pub/Sub:** Enables real-time communication between services.
+- **Job Queues:** Manages background jobs using tools like BullMQ.
+
+**My experience:** I have mainly used Redis for caching to reduce database load and improve application response time.
 
 **Q. Why is Redis so fast?**
 
@@ -671,15 +733,18 @@ Points to say:
 
 **Q. An API became slow after the table grew to 10 million rows. What will you do?**
 
-**ANS :**
+**ANS:**
 
-1. Reproduce it and find the slow query (logs, slow query log, `pg_stat_statements`).
-2. Run `EXPLAIN ANALYZE` on it.
-3. Add the right index, or rewrite the query.
-4. Fix N+1 queries.
-5. Use keyset pagination, not OFFSET.
-6. Cache repeated data in Redis.
-7. Check for locks or long-running transactions.
+1. **Identify slow queries:** Check application logs, slow query logs, or `pg_stat_statements` in PostgreSQL.
+2. **Analyze the query:** Use `EXPLAIN ANALYZE` to understand where the query is spending time.
+3. **Optimize indexes:** Create appropriate indexes on frequently filtered, joined, and sorted columns.
+4. **Optimize queries:** Avoid unnecessary JOINs, `SELECT *`, and fix N+1 query problems.
+5. **Optimize pagination:** Use keyset pagination instead of large OFFSET values.
+6. **Implement caching:** Use Redis to cache frequently requested data and reduce database load.
+7. **Check database locks:** Identify blocking queries and long-running transactions.
+8. **Measure performance:** Compare response times before and after optimization.
+
+**Note:** Always identify the actual bottleneck before applying any optimization.
 
 ---
 
@@ -704,11 +769,15 @@ Getting the same result faster and with less work. PostgreSQL's **planner** deci
 
 **Q. What are nested loop, hash join and merge join?**
 
-**ANS :**
+**ANS:** These are internal algorithms used by the database to execute JOIN operations.
 
-- **Nested loop:** for each row in table A, look for matches in table B. Fast when A is small and B has an index.
-- **Hash join:** make a hash table from the smaller table, then scan the bigger table and look up each row. Good for big tables joined with `=`.
-- **Merge join:** sort both tables on the join column, then walk through both together. Good when both are already sorted.
+- **Nested Loop Join:** Takes each row from the first table and searches for matching rows in the second table. Efficient when the first input is small and the second has a suitable index.
+
+- **Hash Join:** Creates a temporary hash table from one input, usually the smaller one, and uses it to find matching rows from the other input. Efficient for large datasets joined using equality (=).
+
+- **Merge Join:** Processes both inputs in sorted order based on the join columns and compares them to find matching rows. Efficient when both inputs are already sorted.
+
+**Note:** The query optimizer automatically chooses the join algorithm based on table size, indexes, statistics, and estimated execution cost.
 
 **Q. Explain VACUUM.**
 
