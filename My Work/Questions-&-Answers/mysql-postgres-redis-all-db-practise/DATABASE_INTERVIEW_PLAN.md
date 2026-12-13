@@ -171,11 +171,11 @@ WHERE a.email = b.email AND a.id > b.id;
 
 -- MySQL
 
----WAY 1
+-- WAY 1
 DELETE a FROM customers a
 JOIN customers b ON a.email = b.email AND a.id > b.id;
 
----WAY 2
+-- WAY 2
 Delete FROM customers where Id NOT in 
 (
 	select Id from 
