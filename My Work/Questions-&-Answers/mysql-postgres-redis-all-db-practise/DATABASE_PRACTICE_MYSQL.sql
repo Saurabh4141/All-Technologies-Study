@@ -7,6 +7,15 @@
 CREATE DATABASE IF NOT EXISTS interview_practice;
 USE interview_practice;
 
+DROP TABLE IF EXISTS student_courses;
+DROP TABLE IF EXISTS students;
+DROP TABLE IF EXISTS courses;
+DROP TABLE IF EXISTS order_audit;
+DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS posts;
+DROP TABLE IF EXISTS accounts;
+DROP TABLE IF EXISTS bookings;
+DROP TABLE IF EXISTS t;
 DROP TABLE IF EXISTS order_items;
 DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS customers;
@@ -72,6 +81,59 @@ CREATE TABLE users (
   name  VARCHAR(50) NOT NULL,
   email VARCHAR(100) NOT NULL,
   phone VARCHAR(20) NULL
+);
+
+CREATE TABLE t (
+  id  INT PRIMARY KEY,
+  col CHAR(1) NOT NULL
+);
+
+CREATE TABLE accounts (
+  id      INT PRIMARY KEY AUTO_INCREMENT,
+  name    VARCHAR(50) NOT NULL,
+  balance DECIMAL(10,2) NOT NULL CHECK (balance >= 0)
+);
+
+CREATE TABLE order_audit (
+  id         INT PRIMARY KEY AUTO_INCREMENT,
+  order_id   INT NOT NULL,
+  old_status VARCHAR(20),
+  new_status VARCHAR(20),
+  changed_at DATETIME NOT NULL
+);
+
+CREATE TABLE students (
+  id   INT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE courses (
+  id    INT PRIMARY KEY AUTO_INCREMENT,
+  title VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE sessions (
+  id         INT PRIMARY KEY AUTO_INCREMENT,
+  user_id    INT NOT NULL,
+  created_at DATETIME NOT NULL,
+  expires_at DATETIME NOT NULL,
+  revoked_at DATETIME NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  INDEX (user_id)
+);
+
+CREATE TABLE posts (
+  id           INT PRIMARY KEY AUTO_INCREMENT,
+  platform     VARCHAR(20) NOT NULL,       -- linkedin / twitter / medium
+  title        VARCHAR(100) NOT NULL,
+  published_at DATETIME NOT NULL,
+  INDEX (platform, published_at)
+);
+
+CREATE TABLE bookings (
+  id           INT PRIMARY KEY AUTO_INCREMENT,
+  room_id      INT NOT NULL,
+  booking_date DATE NOT NULL
 );
 
 -- ---------- Sample data ----------
@@ -182,3 +244,51 @@ INSERT INTO users (id, name, email, phone) VALUES
 (4, 'Neha Sharma',     'neha@yahoo.com',     '98765432'),
 (5, 'Rahul Deshpande', 'rahul@gmail.com',    '9123456789'),
 (6, 'Isha',            'isha@example.com',   NULL);
+
+-- ---------- Extra tables for the other SQL examples in the plan ----------
+
+-- "Swap A and B in one query": UPDATE t SET col = ...
+INSERT INTO t (id, col) VALUES
+(1, 'A'), (2, 'B'), (3, 'A'), (4, 'B'), (5, 'A');
+
+-- Transactions and "transfer money" examples. Account 2 has only 100,
+-- so "WHERE balance >= 500" fails for it.
+INSERT INTO accounts (id, name, balance) VALUES
+(1, 'Saurabh', 5000),
+(2, 'Meera',    100),
+(3, 'Karan',   2000);
+
+-- Trigger example: order_audit starts empty. Create the trigger from the plan,
+-- then run: UPDATE orders SET status = 'cancelled' WHERE id = 12;
+-- and check: SELECT * FROM order_audit;
+
+-- Many-to-many: students and courses exist. Create student_courses yourself
+-- (the plan's answer), then insert enrolments.
+INSERT INTO students (id, name) VALUES
+(1, 'Riya'), (2, 'Om'), (3, 'Sara');
+INSERT INTO courses (id, title) VALUES
+(1, 'SQL Basics'), (2, 'Node.js'), (3, 'Redis');
+
+-- Gatehouse sessions: user 1 has 3 sessions (one already revoked) for "sign out everywhere":
+-- UPDATE sessions SET revoked_at = <now> WHERE user_id = 1 AND revoked_at IS NULL;
+-- (Dates are relative to now.)
+
+INSERT INTO sessions (id, user_id, created_at, expires_at, revoked_at) VALUES
+(1, 1, NOW() - INTERVAL 2 DAY,  NOW() + INTERVAL 5 DAY, NULL),
+(2, 1, NOW() - INTERVAL 1 DAY,  NOW() + INTERVAL 6 DAY, NULL),
+(3, 1, NOW() - INTERVAL 10 DAY, NOW() - INTERVAL 3 DAY, NOW() - INTERVAL 5 DAY),
+(4, 2, NOW() - INTERVAL 1 DAY,  NOW() + INTERVAL 6 DAY, NULL);
+
+-- 2 LinkedIn posts today, 1 yesterday.
+INSERT INTO posts (id, platform, title, published_at) VALUES
+(1, 'linkedin', 'Indexes in 5 minutes',   CURDATE() + INTERVAL 9 HOUR),
+(2, 'linkedin', 'Why I moved to Postgres', CURDATE() + INTERVAL 11 HOUR),
+(3, 'linkedin', 'Redis caching basics',   CURDATE() - INTERVAL 1 DAY + INTERVAL 10 HOUR),
+(4, 'twitter',  'Tip: EXPLAIN ANALYZE',   CURDATE() + INTERVAL 8 HOUR);
+
+-- Room 101 is already booked twice on the same date: remove one row, then add the UNIQUE constraint.
+INSERT INTO bookings (id, room_id, booking_date) VALUES
+(1, 101, '2026-12-20'),
+(2, 101, '2026-12-20'),
+(3, 102, '2026-12-20'),
+(4, 101, '2026-12-21');
