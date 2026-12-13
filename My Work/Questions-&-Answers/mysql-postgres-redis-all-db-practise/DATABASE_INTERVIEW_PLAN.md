@@ -926,6 +926,14 @@ An UPDATE creates a new row version. It doesn't overwrite the old row.
 
 > "It follows SQL standards and ACID strictly. Readers don't block writers because of MVCC. It has JSONB, arrays, partial indexes, CTEs and window functions. The main reason for me was **pgvector**: I could keep embeddings next to my normal data for RAG and AI features, with no separate vector database. And it's open source with a big community."
 
+**Q. What is the difference between RDBMS and non-RDBMS?**
+
+**ANS :**
+
+- **RDBMS:** tables with a fixed structure, relations with foreign keys, SQL, ACID transactions, joins. For related and important data like orders and payments.
+- **Non-RDBMS (NoSQL):** documents, key-value, etc. Flexible structure, easier to scale across many servers, often "eventually consistent" (data becomes correct everywhere after a short time).
+- Most real systems use both. Example: PostgreSQL + Redis, like in my projects.
+
 ---
 
 ## <span style="color:#2563eb">**EXPLAIN ANALYZE**</span>
