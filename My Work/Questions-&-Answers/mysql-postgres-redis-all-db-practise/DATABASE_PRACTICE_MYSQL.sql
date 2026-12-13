@@ -1,14 +1,19 @@
 -- Practice tables for DATABASE_INTERVIEW_PLAN.md (MySQL 8)
 -- Run the whole file once. It creates the tables and adds sample data.
+-- Some rows use dates relative to today (CURDATE()), so the "last 30 days",
+-- "last month" and "this month" queries always return rows. Re-run the file
+-- if you practise again in a later month.
 
 CREATE DATABASE IF NOT EXISTS interview_practice;
 USE interview_practice;
 
+DROP TABLE IF EXISTS order_items;
 DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS customers;
 DROP TABLE IF EXISTS employees;
 DROP TABLE IF EXISTS departments;
 DROP TABLE IF EXISTS products;
+DROP TABLE IF EXISTS users;
 
 -- ---------- Tables ----------
 
@@ -52,6 +57,23 @@ CREATE TABLE products (
   stock INT NOT NULL
 );
 
+CREATE TABLE order_items (
+  order_id   INT NOT NULL,
+  product_id INT NOT NULL,
+  quantity   INT NOT NULL,
+  unit_price DECIMAL(10,2) NOT NULL,     -- price at the time of buying
+  PRIMARY KEY (order_id, product_id),
+  FOREIGN KEY (order_id)   REFERENCES orders(id),
+  FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+CREATE TABLE users (
+  id    INT PRIMARY KEY AUTO_INCREMENT,
+  name  VARCHAR(50) NOT NULL,
+  email VARCHAR(100) NOT NULL,
+  phone VARCHAR(20) NULL
+);
+
 -- ---------- Sample data ----------
 
 -- Marketing (id 4) has no employees.
@@ -62,9 +84,10 @@ INSERT INTO departments (id, name) VALUES
 (4, 'Marketing');
 
 -- Engineering has 6 people (for HAVING COUNT(*) > 5).
--- Priya and Amit have the same salary (for RANK vs DENSE_RANK).
+-- Priya and Amit have the same salary (for RANK vs DENSE_RANK and "same salary").
 -- Rahul earns more than his manager Priya; Pooja earns more than her manager Neha.
 -- Rohan has no department.
+-- Reporting to manager 1 (Ravi): Priya, Amit, Rohan directly; Sneha, Rahul, Kiran indirectly.
 INSERT INTO employees (id, name, salary, dept_id, manager_id, hire_date) VALUES
 (1,  'Ravi',   150000, 1,    NULL, '2019-01-10'),
 (2,  'Priya',  120000, 1,    1,    '2020-03-15'),
@@ -78,6 +101,10 @@ INSERT INTO employees (id, name, salary, dept_id, manager_id, hire_date) VALUES
 (10, 'Vikas',   60000, 3,    NULL, '2020-05-12'),
 (11, 'Anjali',  55000, 3,    10,   '2023-04-03'),
 (12, 'Rohan',   50000, NULL, 1,    '2024-01-08');
+
+-- Meghna joined 10 days ago (for "joined in the last 30 days").
+INSERT INTO employees (id, name, salary, dept_id, manager_id, hire_date) VALUES
+(13, 'Meghna',  65000, 3,    10,   CURDATE() - INTERVAL 10 DAY);
 
 -- Dev has the same email as Meera, and Aditya the same as Karan (duplicates).
 -- Tanvi, Dev and Aditya have no orders (so you can delete the duplicates without a foreign key error).
@@ -106,8 +133,52 @@ INSERT INTO orders (id, customer_id, amount, status, created_at) VALUES
 (11, 2,  600, 'paid',      '2026-03-04 08:45:00'),
 (12, 4, 1300, 'paid',      '2026-03-18 20:30:00');
 
+-- Orders in last month and this month, based on today's date.
+-- Saurabh: 4 orders last month (for "more than 3 orders in the last month").
+-- Isha: ordered last month but not this month.
+-- IDs 13 and 14 are skipped on purpose (for "find missing IDs").
+INSERT INTO orders (id, customer_id, amount, status, created_at) VALUES
+(15, 1,  400, 'paid', DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01') + INTERVAL 1 DAY),
+(16, 1,  650, 'paid', DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01') + INTERVAL 4 DAY),
+(17, 1,  300, 'paid', DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01') + INTERVAL 8 DAY),
+(18, 1,  900, 'paid', DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01') + INTERVAL 19 DAY),
+(19, 4, 1100, 'paid', DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01') + INTERVAL 10 DAY),
+(20, 1,  500, 'paid', DATE_FORMAT(CURDATE(), '%Y-%m-01')),
+(21, 2,  750, 'paid', DATE_FORMAT(CURDATE(), '%Y-%m-01'));
+
 -- Phone has only 1 left (for the "last item in stock" query).
 INSERT INTO products (id, name, stock) VALUES
 (1, 'Laptop',     5),
 (2, 'Phone',      1),
-(3, 'Headphones', 0);
+(3, 'Headphones', 0),
+(4, 'Keyboard',  25),
+(5, 'Mouse',     40);
+
+-- Items for orders 1-12 (for "percentage of total sales" and "top 3 products every month").
+-- Each order's items add up to that order's amount.
+-- In February, Laptop, Headphones and Keyboard tie on 3 units (DENSE_RANK gives more than 3 rows).
+INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES
+(1,  1, 1, 1500), (1,  2, 1, 1000),
+(2,  2, 1, 1000), (2,  4, 1,  200),
+(3,  3, 2,  300), (3,  5, 4,   50),
+(4,  1, 1, 1500),
+(5,  3, 2,  300), (5,  5, 2,   50),
+(6,  3, 1,  300), (6,  4, 2,  200), (6,  5, 5,   50),
+(7,  1, 2, 1500),
+(8,  4, 1,  200), (8,  5, 5,   50),
+(9,  1, 1, 1500), (9,  3, 1,  300), (9,  4, 2,  200),
+(10, 2, 1, 1000), (10, 4, 4,  200),
+(11, 3, 2,  300),
+(12, 2, 1, 1000), (12, 5, 6,   50);
+
+-- For SUBSTRING, REPLACE and CHAR_LENGTH practice.
+-- Saurabh Gaikwad and Rahul Deshpande tie for the longest name (15 characters).
+-- Amit Kumar has exactly 10 characters (not "more than 10").
+-- Phones: hyphens, a space, too short, and one NULL.
+INSERT INTO users (id, name, email, phone) VALUES
+(1, 'Saurabh Gaikwad', 'saurabh@gmail.com',  '987-654-3210'),
+(2, 'Priya',           'priya@outlook.com',  '9876500001'),
+(3, 'Amit Kumar',      'amit@gmail.com',     '98765 43210'),
+(4, 'Neha Sharma',     'neha@yahoo.com',     '98765432'),
+(5, 'Rahul Deshpande', 'rahul@gmail.com',    '9123456789'),
+(6, 'Isha',            'isha@example.com',   NULL);

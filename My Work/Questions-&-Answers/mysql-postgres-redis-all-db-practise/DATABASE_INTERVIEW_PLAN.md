@@ -1423,6 +1423,199 @@ SELECT email, SUBSTRING_INDEX(email, '@', -1) AS domain FROM customers;
 
 ---
 
+## <span style="color:#2563eb">**CTE, recursive CTE and string functions**</span>
+
+Practice tables:
+```sql
+employees(id, name, salary, dept_id, manager_id)
+users(id, name, email, phone)
+```
+
+### CTE (Common Table Expression)
+
+**Q. Find employees who earn more than the company's average salary using a CTE.**
+
+**ANS :**
+
+```sql
+WITH avg_sal AS (
+  SELECT AVG(salary) AS avg_salary FROM employees
+)
+SELECT e.*
+FROM employees e
+CROSS JOIN avg_sal a
+WHERE e.salary > a.avg_salary;
+```
+The CTE `avg_sal` gives one row with the company average. `CROSS JOIN` attaches that one value to every employee.
+
+**Q. Find employees who earn more than their department's average salary using a CTE.**
+
+**ANS :**
+
+```sql
+WITH dept_avg AS (
+  SELECT dept_id, AVG(salary) AS avg_salary
+  FROM employees
+  GROUP BY dept_id
+)
+SELECT e.*, d.avg_salary
+FROM employees e
+JOIN dept_avg d ON d.dept_id = e.dept_id
+WHERE e.salary > d.avg_salary;
+```
+The CTE gives one average per department. The join matches each employee with their own department's average.
+
+**Q. Find the top 3 highest-paid employees in each department using a CTE and a window function.**
+
+**ANS :**
+
+```sql
+WITH ranked AS (
+  SELECT e.*,
+         DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk
+  FROM employees e
+  WHERE dept_id IS NOT NULL AND salary IS NOT NULL
+)
+SELECT * FROM ranked
+WHERE rnk <= 3
+ORDER BY dept_id, rnk;
+```
+`DENSE_RANK` keeps employees with the same salary together, so you may get more than 3 rows per department. Use `ROW_NUMBER` if you need exactly 3.
+
+### Recursive CTE
+
+**Q. Generate numbers from 1 to 100 using a recursive CTE.**
+
+**ANS :**
+
+```sql
+WITH RECURSIVE nums AS (
+  SELECT 1 AS n          -- start
+  UNION ALL
+  SELECT n + 1 FROM nums -- repeat
+  WHERE n < 100          -- stop condition
+)
+SELECT n FROM nums;
+```
+Without the `WHERE n < 100` stop condition, the query would never end.
+
+**Q. Find all employees who directly or indirectly report to manager ID 1.**
+
+**ANS :**
+
+```sql
+WITH RECURSIVE reports AS (
+  -- Direct reports of manager 1
+  SELECT id, name, manager_id
+  FROM employees
+  WHERE manager_id = 1
+
+  UNION ALL
+
+  -- People who report to someone already found
+  SELECT e.id, e.name, e.manager_id
+  FROM employees e
+  JOIN reports r ON e.manager_id = r.id
+)
+SELECT * FROM reports;
+```
+The first part finds direct reports. The second part keeps going down one level at a time to find indirect reports.
+
+### SUBSTRING()
+
+**Q. Extract the first three characters of every user's name.**
+
+**ANS :**
+
+```sql
+SELECT name, SUBSTRING(name, 1, 3) AS first_three FROM users;
+```
+`SUBSTRING(text, start, length)`. Positions start at 1, not 0.
+
+**Q. Extract the last four digits of every user's phone number.**
+
+**ANS :**
+
+```sql
+SELECT phone, SUBSTRING(phone, CHAR_LENGTH(phone) - 3) AS last_four FROM users;
+```
+With no length given, `SUBSTRING` returns everything from the start position to the end. Works in PostgreSQL and MySQL.
+
+**Q. Extract the username from every user's email address.** (saurabh@gmail.com → saurabh)
+
+**ANS :**
+
+```sql
+SELECT email, SUBSTRING(email, 1, POSITION('@' IN email) - 1) AS username FROM users;
+```
+`POSITION('@' IN email)` finds where `@` is. Take everything before it. Works in PostgreSQL and MySQL.
+
+### REPLACE()
+
+**Q. Replace gmail.com with outlook.com in email addresses.**
+
+**ANS :**
+
+```sql
+-- Only show the result
+SELECT email, REPLACE(email, 'gmail.com', 'outlook.com') AS new_email FROM users;
+
+-- Change the data in the table
+UPDATE users
+SET email = REPLACE(email, 'gmail.com', 'outlook.com')
+WHERE email LIKE '%@gmail.com';
+```
+`REPLACE(text, find, replace_with)` replaces every match. The `WHERE` makes sure only Gmail rows are updated.
+
+**Q. Remove all hyphens from phone numbers.** (987-654-3210 → 9876543210)
+
+**ANS :**
+
+```sql
+SELECT phone, REPLACE(phone, '-', '') AS clean_phone FROM users;
+```
+Replacing with an empty string `''` removes the character.
+
+**Q. Replace all spaces in usernames with underscores.** (Saurabh Gaikwad → Saurabh_Gaikwad)
+
+**ANS :**
+
+```sql
+SELECT name, REPLACE(name, ' ', '_') AS username FROM users;
+```
+
+### CHAR_LENGTH()
+
+**Q. Find users whose names contain more than 10 characters.**
+
+**ANS :**
+
+```sql
+SELECT * FROM users WHERE CHAR_LENGTH(name) > 10;
+```
+`CHAR_LENGTH` counts characters. In MySQL, `LENGTH` counts bytes, so it gives a bigger number for characters like `é` or Hindi text.
+
+**Q. Find users whose phone numbers do not contain exactly 10 characters.**
+
+**ANS :**
+
+```sql
+SELECT * FROM users WHERE CHAR_LENGTH(phone) <> 10;
+```
+Rows where `phone` is NULL are not returned. Add `OR phone IS NULL` if you want them too.
+
+**Q. Find the user or users having the longest name.**
+
+**ANS :**
+
+```sql
+SELECT * FROM users
+WHERE CHAR_LENGTH(name) = (SELECT MAX(CHAR_LENGTH(name)) FROM users);
+```
+Comparing with the maximum returns every user who ties for the longest name. `ORDER BY ... LIMIT 1` would return only one.
+
+---
+
 ## <span style="color:#2563eb">**Scaling**</span>
 
 **Q. When and how would you partition a table?**
