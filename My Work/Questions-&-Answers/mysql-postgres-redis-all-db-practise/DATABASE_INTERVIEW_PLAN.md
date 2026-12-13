@@ -2,11 +2,13 @@
 
 My private notes. Git ignores this file.
 
-This file is sorted by **how often a topic is asked in interviews**:
+Review note: Priorities are recommendations, not verified interview-frequency statistics. Project stories are examples; verify every claim against actual implementation. SQL examples assume modern PostgreSQL and MySQL 8+ unless noted; they have not been execution-tested.
+
+This file is sorted by **recommended study priority (not measured interview frequency)**:
 
 | Level | Meaning | Time to give |
 |---|---|---|
-| 🔴 **Must know** | Asked in almost every interview. If you don't know it, you can fail. | ~60% |
+| 🔴 **Must know** | High-priority fundamentals for the target role. | ~60% |
 | 🟡 **Often asked** | Asked in many interviews, or asked because it is on your CV. | ~30% |
 | ⚪ **Rare** | Extra. Read only if you have time left. | ~10% |
 
@@ -34,7 +36,7 @@ products(id, name, stock)
 ```sql
 
 -- Way 1: Simple method – Can find the Nth-highest salary
-SELECT distinct salary FROM employees order by salary desc limit 1 offset 1 ;
+SELECT distinct salary FROM employees WHERE salary IS NOT NULL order by salary desc limit 1 offset 1 ;
 
 -- Way 2: Subquery method – Finds only the 2nd-highest salary.
 SELECT MAX(salary) FROM employees
@@ -42,7 +44,7 @@ WHERE salary < (SELECT MAX(salary) FROM employees);
 
 -- Way 3: Window function – Can find the Nth-highest salary.
 SELECT DISTINCT salary FROM (
-  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk FROM employees
+  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk FROM employees WHERE salary IS NOT NULL
 ) t WHERE rnk = 2;
 ```
 For the Nth highest salary, change `2` to N.
@@ -93,7 +95,7 @@ ORDER BY e1.dept_id, e1.salary DESC;
 
 -- Way 2: DENSE_RANK() + PARTITION BY
 
-SELECT *
+SELECT DISTINCT dept_id, salary
 FROM (
     SELECT
         dept_id,
@@ -103,7 +105,7 @@ FROM (
             ORDER BY salary DESC
         ) AS rnk
     FROM employees
-    WHERE dept_id IS NOT NULL
+    WHERE dept_id IS NOT NULL AND salary IS NOT NULL
 ) t
 WHERE rnk <= 3;
 ```
@@ -138,7 +140,7 @@ SELECT * FROM customers WHERE id NOT IN (SELECT customer_id FROM orders);
 
 **Q. Why is `NOT IN` risky?**
 
-**ANS :** If the subquery gives even one NULL, `NOT IN` returns **no rows at all**. Because `id <> NULL` is "unknown", not true. `NOT EXISTS` does not have this problem, so use it.
+**ANS :** For this uncorrelated customer-ID query, if the subquery returns a NULL, `NOT IN` returns **no rows at all**. Because `id <> NULL` is "unknown", not true. `NOT EXISTS` does not have this problem, so use it.
 
 **Q. Find employees who earn more than their manager.**
 
@@ -186,7 +188,7 @@ JOIN customers b ON a.email = b.email AND a.id > b.id;
 SELECT e.id, e.name, e.salary, e.dept_id, s.AvgSal
 FROM employees e
 JOIN (
-    SELECT dept_id, ROUND(AVG(salary), 0) AS AvgSal
+    SELECT dept_id, AVG(salary) AS AvgSal
     FROM employees
     GROUP BY dept_id
 ) s ON s.dept_id = e.dept_id
@@ -195,7 +197,7 @@ WHERE e.salary > s.AvgSal;
 -- Way 2
 
 SELECT * FROM (
-  SELECT e.*, AVG(salary) OVER (PARTITION BY dept_id) AS dept_avg FROM employees e
+  SELECT e.*, AVG(salary) OVER (PARTITION BY dept_id) AS dept_avg FROM employees e WHERE dept_id IS NOT NULL AND salary IS NOT NULL
 ) t WHERE salary > dept_avg;
 ```
 
@@ -219,7 +221,7 @@ Other way: `BEGIN; SELECT stock FROM products WHERE id = $1 FOR UPDATE; ... COMM
 
 ---
 
-## <span style="color:#2563eb">**Questions from YOUR CV (interviewer will definitely ask)**</span>
+## <span style="color:#2563eb">**Questions from YOUR CV (prepare for likely follow-ups)**</span>
 
 > Numbers inside **[square brackets]** are only examples. Change them to your real numbers before the interview. Interviewers ask "how did you measure this?", so you must know where each number came from.
 
@@ -313,7 +315,7 @@ Follow-up: **Why not a normal index?** A normal B-tree index sorts one value. A 
 
 Example of a good answer:
 > - "Prisma doesn't support the pgvector column type directly. I marked it as `Unsupported("vector(1536)")` in the schema and wrote vector searches with `$queryRaw`."
-> - "I watched out for N+1 queries. I used `include` or `select` to load related data in one query, not inside a loop."
+> - "I watched out for N+1 queries. I used `include` or `select` to load related data without a query per row, not inside a loop."
 > - "`$queryRaw` with a template string is safe because values are sent as parameters. I never used `$queryRawUnsafe` with user input, because that can cause SQL injection."
 
 **Q. In Gatehouse, how did you store login sessions and do "sign out everywhere"?**
@@ -373,7 +375,7 @@ Example of a good answer (one simple way — **match it to how you really built 
 - **INNER JOIN:** only rows that match in both tables → employees who have a department.
 - **LEFT JOIN:** all rows from the left table, plus matches from the right (NULL if no match) → all employees.
 - **RIGHT JOIN:** all rows from the right table → all departments, even empty ones.
-- **FULL OUTER JOIN:** all rows from both sides. MySQL doesn't have it, so use LEFT JOIN UNION RIGHT JOIN.
+- **FULL OUTER JOIN:** all rows from both sides. MySQL doesn't have it, so use LEFT JOIN UNION ALL with unmatched rows from the right side only, to preserve duplicates.
 - **SELF JOIN:** a table joined with itself → employee and their manager.
 - **CROSS JOIN:** every row matched with every row → sizes × colours.
 
@@ -395,6 +397,127 @@ Example of a good answer (one simple way — **match it to how you really built 
 
 ---
 
+## <span style="color:#2563eb">**MySQL vs PostgreSQL**</span>
+
+*Comparison assumes modern MySQL 8.x with InnoDB and modern PostgreSQL.*
+
+**Q. What are the main differences between MySQL and PostgreSQL?**
+
+**ANS :** Both are open-source relational databases that support SQL, ACID transactions, indexes, joins, CTEs and window functions.
+
+| Feature | MySQL (InnoDB) | PostgreSQL |
+|---|---|---|
+| Database type | Relational | Object-relational |
+| Default isolation | Repeatable Read | Read Committed |
+| Row storage | Clustered primary key index | Heap storage |
+| MVCC | Old versions in undo logs | Old versions in table |
+| Cleanup | Automatic purge | VACUUM / autovacuum |
+| Auto-generated IDs | AUTO_INCREMENT | IDENTITY / sequences |
+| JSON | Native JSON | JSON and JSONB |
+| Full outer join | Not supported directly | Supported |
+| Partial indexes | Not supported directly | Supported |
+| Materialized views | Not built in | Built in |
+| Extensions | Plugins and components | Extensions such as pgvector |
+| Transactional DDL | Most DDL causes implicit commit | Most DDL can be rolled back |
+
+**Q. What are the common SQL syntax differences?**
+
+**ANS :** Most basic SQL queries are the same. These are common differences:
+
+| Operation | MySQL | PostgreSQL |
+|---|---|---|
+| Auto ID | `INT AUTO_INCREMENT PRIMARY KEY` | `INT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY` |
+| Quote identifiers | Backticks | Double quotes |
+| Case-insensitive search | `LIKE` with case-insensitive collation | `ILIKE` |
+| Current date and time | `NOW()` | `NOW()` |
+| Add one day | `DATE_ADD(NOW(), INTERVAL 1 DAY)` | `NOW() + INTERVAL '1 day'` |
+| Pagination | `LIMIT 10 OFFSET 20` | `LIMIT 10 OFFSET 20` |
+| Get inserted ID | `LAST_INSERT_ID()` (same connection) | `INSERT ... RETURNING id` |
+| Upsert | `ON DUPLICATE KEY UPDATE` | `ON CONFLICT ... DO UPDATE` |
+| NULL-safe equality | `<=>` | `IS NOT DISTINCT FROM` |
+
+**Q. What are the data type differences?**
+
+**ANS :**
+
+| Type | MySQL | PostgreSQL |
+|---|---|---|
+| Boolean | BOOLEAN is an alias for TINYINT(1) | Native BOOLEAN |
+| Integer | Signed and unsigned types | Signed integer types |
+| Decimal | DECIMAL / NUMERIC | DECIMAL / NUMERIC |
+| Text | VARCHAR, TEXT and other TEXT sizes | VARCHAR, TEXT |
+| Date and time | DATETIME, TIMESTAMP | TIMESTAMP, TIMESTAMPTZ |
+| JSON | JSON | JSON, JSONB |
+| UUID | Usually CHAR(36) or BINARY(16) | Native UUID |
+| Arrays | Usually JSON or a separate table | Native array types |
+| Binary data | BLOB | BYTEA |
+
+**Q. How are indexes different in MySQL and PostgreSQL?**
+
+**ANS :**
+
+- **MySQL:** InnoDB stores table rows in the clustered primary key index. Secondary indexes store the primary key value. It supports B-tree, FULLTEXT, SPATIAL, prefix and functional indexes.
+- **PostgreSQL:** Table rows are stored separately from indexes. Indexes point to row locations. It supports B-tree, Hash, GIN, GiST, SP-GiST, BRIN, partial and expression indexes.
+- Both support composite and unique indexes. PostgreSQL also supports INCLUDE columns for covering indexes; index-only scans may still need heap visibility checks.
+
+**Q. How does MVCC differ between MySQL and PostgreSQL?**
+
+**ANS :** Both use MVCC to let transactions read consistent versions of data without normally blocking writers.
+
+- **MySQL:** Keeps older row versions in undo logs. A background purge process removes versions that are no longer needed.
+- **PostgreSQL:** Creates new row versions in the table itself. VACUUM makes space from obsolete versions reusable.
+
+**Q. How do isolation levels and locking differ?**
+
+**ANS :** MySQL defaults to Repeatable Read, while PostgreSQL defaults to Read Committed. Both support row locks, table locks and `SELECT ... FOR UPDATE`.
+
+- InnoDB can use gap and next-key locks for range locking reads under Repeatable Read to prevent inserts into locked ranges.
+- PostgreSQL uses snapshot-based isolation and Serializable Snapshot Isolation at Serializable level. It may abort a transaction to prevent serialization anomalies, so the application must retry.
+- PostgreSQL treats Read Uncommitted as Read Committed.
+
+**Q. What is the difference between MySQL JSON and PostgreSQL JSONB?**
+
+**ANS :** MySQL JSON stores validated JSON in an optimized binary format. PostgreSQL JSON preserves the original text, while JSONB stores a parsed binary representation that supports efficient querying and GIN indexing. MySQL can index extracted JSON values using generated columns or functional indexes, and supports multi-valued indexes for suitable JSON arrays.
+
+**Q. How does case sensitivity differ?**
+
+**ANS :** MySQL string comparisons depend on the column collation; many default collations are case-insensitive. PostgreSQL LIKE is normally case-sensitive and ILIKE supports case-insensitive matching. PostgreSQL folds unquoted identifiers to lowercase. MySQL table-name case sensitivity depends on the operating system and configuration.
+
+**Q. How do stored procedures and functions differ?**
+
+**ANS :** Both support stored procedures, functions and triggers. MySQL uses its stored-program SQL syntax. PostgreSQL supports SQL, PL/pgSQL and other installed procedural languages. Both use CALL for procedures and SELECT for functions that can be called in SQL. Transaction control inside routines has engine-specific restrictions.
+
+**Q. How do you perform an upsert in MySQL and PostgreSQL?**
+
+**ANS :** An upsert inserts a row if it does not exist, or updates it if a unique-key conflict occurs. Assume email has a UNIQUE constraint.
+
+MySQL:
+
+```sql
+INSERT INTO users (email, name) VALUES ('a@example.com', 'Amit') AS new_row
+ON DUPLICATE KEY UPDATE name = new_row.name;
+```
+
+PostgreSQL:
+
+```sql
+INSERT INTO users (email, name) VALUES ('a@example.com', 'Amit')
+ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name;
+```
+
+MySQL reacts to a duplicate primary or unique key. PostgreSQL allows you to specify the conflict target for DO UPDATE.
+
+**Q. When should you choose MySQL or PostgreSQL?**
+
+**ANS :** Both are good for production applications. Choose based on application requirements, existing infrastructure and team experience.
+
+- **MySQL:** A good choice for existing MySQL applications, standard transactional workloads and teams familiar with its ecosystem.
+- **PostgreSQL:** A good choice when you need advanced SQL, complex data types, partial indexes, JSONB queries or extensions like pgvector for AI applications.
+
+Neither database is always faster. Performance depends on the workload, schema, indexes, configuration and hardware.
+
+---
+
 ## <span style="color:#2563eb">**Indexes**</span>
 
 **Q. What is an index and how does it work?**
@@ -405,7 +528,7 @@ An index is like the index at the back of a book. The database can jump straight
 
 **Q. If indexes make reads fast, why not index every column?**
 
-**ANS :** Every INSERT, UPDATE and DELETE must also update every index. So too many indexes make writes slow and use more disk space. Only index columns used in WHERE, JOIN and ORDER BY.
+**ANS :** Indexes require maintenance when rows are inserted, deleted or updated. Not every UPDATE changes every index; PostgreSQL can sometimes use HOT updates to avoid new index entries. So too many indexes make writes slow and use more disk space. Only index columns used in WHERE, JOIN and ORDER BY.
 
 **Q. What is a composite index? Does the column order matter?**
 
@@ -468,7 +591,7 @@ Since both `customer_id` and `status` use equality conditions, their positions c
 
 **Q. What is a covering index?**
 
-**ANS :** An index that has all the columns the query needs. The database reads only the index, not the table, so it's faster. In PostgreSQL: `CREATE INDEX ... (a) INCLUDE (b)`.
+**ANS :** An index that has all the columns the query needs. The database may answer the query from the index alone. PostgreSQL may still check the table for row visibility. In PostgreSQL: `CREATE INDEX ... (a) INCLUDE (b)`.
 
 **Q. What is a clustered and a non-clustered index?**
 
@@ -495,10 +618,6 @@ Since both `customer_id` and `status` use equality conditions, their positions c
 
 A transaction helps maintain data consistency and integrity.
 
-
-**Q. What is ACID?**
-
-**ANS :**
 
 **Q. What is ACID?**
 
@@ -562,14 +681,14 @@ They decide how much one transaction can see of another's changes.
 | Repeatable Read | no | no | possible (PostgreSQL stops it) |
 | Serializable | no | no | no |
 
-Default: PostgreSQL = Read Committed. MySQL = Repeatable Read. A higher level is safer but slower.
+Default: PostgreSQL = Read Committed. MySQL = Repeatable Read. Higher isolation can increase contention or retries. PostgreSQL treats Read Uncommitted as Read Committed. InnoDB Repeatable Read prevents phantoms in consistent snapshot reads; locking reads use next-key locks where applicable.
 
 **Q. What is optimistic and pessimistic locking?**
 
 **ANS :**
 
 - **Pessimistic:** lock the row first (`SELECT ... FOR UPDATE`), then update. Others wait. Good when conflicts happen often.
-- **Optimistic:** don't lock. Keep a `version` column. Update only `WHERE id = ? AND version = ?`. If 0 rows change, someone else changed it first, so try again. Good when conflicts are rare.
+- **Optimistic:** do not lock the row in advance. The UPDATE itself still takes a lock. Keep a `version` column. Update only `WHERE id = ? AND version = ?`. If 0 rows change, someone else changed it first, so try again. Good when conflicts are rare.
 
 ---
 
@@ -794,11 +913,11 @@ Getting the same result faster and with less work. PostgreSQL's **planner** deci
 
 **ANS :**
 
-1. The change is first written to the **WAL** (write-ahead log).
-2. On COMMIT, the WAL is saved to disk. Now the data is safe.
-3. The actual data page is changed in memory (**shared buffers**).
-4. Later, the **checkpointer** writes those pages to disk.
-5. If the server crashes, PostgreSQL replays the WAL to recover.
+1. During the transaction, data pages are modified in shared buffers and WAL records are generated.
+2. WAL must reach disk before the corresponding dirty data pages are written to disk.
+3. With normal durable commit settings, COMMIT waits for the required WAL to be flushed.
+4. Background processes and checkpoints write dirty pages to disk.
+5. After a crash, PostgreSQL replays WAL to recover.
 An UPDATE creates a new row version. It doesn't overwrite the old row.
 
 **Q. Why did you choose PostgreSQL?**
@@ -807,13 +926,219 @@ An UPDATE creates a new row version. It doesn't overwrite the old row.
 
 > "It follows SQL standards and ACID strictly. Readers don't block writers because of MVCC. It has JSONB, arrays, partial indexes, CTEs and window functions. The main reason for me was **pgvector**: I could keep embeddings next to my normal data for RAG and AI features, with no separate vector database. And it's open source with a big community."
 
-**Q. What is the difference between RDBMS and non-RDBMS?**
+---
+
+## <span style="color:#2563eb">**EXPLAIN ANALYZE**</span>
+
+**Q. How do you read an EXPLAIN ANALYZE output in PostgreSQL?**
+
+**ANS:** EXPLAIN ANALYZE executes the query and shows its actual execution plan and performance. Use caution with INSERT, UPDATE and DELETE because they actually execute. EXPLAIN (ANALYZE, BUFFERS) also shows buffer activity.
+
+First, I check the scan type:
+
+- **Seq Scan:** Reads the entire table. Can be expensive for large tables when fetching a few rows.
+- **Index Scan:** Uses an index to find rows and fetches data from the table.
+- **Index Only Scan:** Fetches required data directly from the index, accessing the table only when necessary.
+- **Bitmap Heap Scan:** Uses indexes to identify matching rows and fetches them efficiently in groups.
+
+Then, I check:
+
+- **Actual Time:** Time taken by each operation.
+- **Estimated vs Actual Rows:** A large difference may indicate outdated or inaccurate statistics.
+- **Loops:** Number of times an operation was executed.
+- **Rows Removed by Filter:** Number of rows read but rejected by the filter.
+- **Execution Time:** Total query execution time.
+
+Based on these details, I identify bottlenecks and optimize the query or indexes.
+
+
+**Q. How do you read EXPLAIN in MySQL?**
+
+**ANS:** EXPLAIN shows the query execution plan and how MySQL plans to retrieve data.
+
+I mainly check the following columns:
+
+- **type:** Shows how MySQL accesses the data.
+  Generally best to worst:
+  const → eq_ref → ref → range → index → ALL.
+
+- **possible_keys:** Indexes MySQL can potentially use.
+
+- **key:** The actual index selected. NULL means no index is selected.
+
+- **rows:** Estimated number of rows MySQL needs to examine.
+
+- **filtered:** Estimated percentage of rows that pass the filter.
+
+- **Extra:** Additional information about query execution.
+  - Using index: Retrieves required data directly from the index.
+  - Using filesort: Requires an additional sorting operation.
+  - Using temporary: Uses a temporary table to process the query.
+
+Based on these details, I identify unnecessary scans, missing indexes, and expensive operations to optimize the query.
+
+
+**Q. What are statistics in PostgreSQL?**
+
+**ANS:** Statistics are information about the data stored in tables and columns, such as:
+
+- Estimated number of rows.
+- Number of distinct values.
+- Most frequently occurring values.
+- Percentage of NULL values.
+- Distribution of values.
+
+The query planner uses these statistics to estimate how many rows a query will return and choose an efficient execution plan.
+
+PostgreSQL automatically updates statistics through auto-analyze. We can also update them manually using:
+
+ANALYZE employees;
+
+Outdated statistics can lead to incorrect row estimates, inefficient execution plans, and slow queries.
+
+---
+
+
+## <span style="color:#2563eb">**Concurrency — deeper**</span>
+
+**Q. Define Concurrency?**
+
+**Concurrency** is the ability of a database to handle multiple transactions at the same time while maintaining data consistency and integrity.
+
+MySQL (InnoDB) and PostgreSQL manage concurrency using:
+
+- MVCC (Multi-Version Concurrency Control)
+- Locks
+- Transaction isolation levels
+
+**Example:** Multiple users can read or update database records at the same time without causing incorrect data.
+
+
+**Q. What is MVCC?**
 
 **ANS :**
 
-- **RDBMS:** tables with a fixed structure, relations with foreign keys, SQL, ACID transactions, joins. For related and important data like orders and payments.
-- **Non-RDBMS (NoSQL):** documents, key-value, etc. Flexible structure, easier to scale across many servers, often "eventually consistent" (data becomes correct everywhere after a short time).
-- Most real systems use both. Example: PostgreSQL + Redis, like in my projects.
+Multi-Version Concurrency Control. When a row is updated, the database keeps the old version and creates a new one. Each transaction sees a "snapshot" of the data. So **ordinary snapshot reads generally do not block writes, and writes generally do not block ordinary reads.** Locking reads and conflicting writes can block. In PostgreSQL, VACUUM later cleans the old versions.
+
+**Q. What is a deadlock? How do you prevent it?**
+
+**ANS :**
+
+Transaction A locks row 1 and waits for row 2. Transaction B locks row 2 and waits for row 1. Both wait forever. The database finds this and cancels one of them.
+Prevent it: always lock rows in the same order, keep transactions short, and retry when a deadlock error comes.
+
+**Q. Two requests update the same wallet balance at the same time. How do you keep it correct?**
+
+**ANS :**
+
+Do the check and the update in one statement:
+`UPDATE accounts SET balance = balance - 100 WHERE id = ? AND balance >= 100;`
+Or lock the row first with `SELECT ... FOR UPDATE`, or use a version column (optimistic locking).
+
+---
+
+
+**Q. What is connection pooling and why do you need it?**
+
+**ANS :** Opening a new database connection is slow, and PostgreSQL allows only a limited number of them. A pool keeps some connections open and reuses them. In Node.js: `pg.Pool`. In front of the database: PgBouncer.
+
+
+**Q. What is replication?**
+
+**ANS :**
+
+Copies of the database on other servers. The **primary** takes writes. **Replicas** copy the changes and serve reads.
+- PostgreSQL: replicas get the WAL from the primary (**streaming replication**).
+- MySQL: replicas read the **binlog**.
+- Problem: **replication lag**. A replica may be a little behind. So right after a user saves something, read it from the primary.
+
+
+**Q. What is the difference between partitioning and sharding?**
+
+**ANS :**
+
+- **Partitioning:** split one big table into smaller parts **inside the same database**. Example: one part per month.
+- **Sharding:** split data across **different database servers**. Example: users 1–1M on server A, the rest on server B. Harder, because joins and transactions across servers are difficult.
+
+
+**Q. What problems can a cache have?**
+
+**ANS :**
+
+- **Stampede:** a popular key expires and many requests hit the DB together. Fix: let only one request rebuild it (lock).
+- **Avalanche:** many keys expire at the same time. Fix: add a small random time to each TTL.
+- **Penetration:** requests for data that doesn't exist always go to the DB. Fix: cache the "not found" result too, for a short time.
+
+
+**Q. How do you stop SQL injection?**
+
+**ANS :** Use parameter binding explicitly for raw SQL; ORM query builders generally bind values. In `pg`, use placeholders such as `$1` and a separate values array. Allowlist dynamic identifiers. Never join user input into a SQL string. `$queryRawUnsafe` and `DB::raw` with user input are dangerous.
+
+
+## Additional must-know questions
+
+**Q. What is a CTE? How is it different from a subquery?**
+
+**ANS :** A CTE is a named query defined using WITH and used within one statement. It improves readability and can be recursive. A subquery is nested inside another query. Neither is automatically faster; check the execution plan.
+
+**Q. What is a correlated subquery?**
+
+**ANS :** A subquery that refers to a column from the outer query. It may be evaluated for each outer row, although the optimizer can sometimes rewrite it.
+
+**Q. EXISTS vs IN?**
+
+**ANS :** EXISTS checks whether a matching row exists. IN checks whether a value belongs to a list or query result. Performance depends on the plan; NOT EXISTS avoids the NULL trap of NOT IN.
+
+**Q. What is autocommit?**
+
+**ANS :** Each statement runs in its own transaction unless an explicit transaction is started. Use BEGIN and COMMIT for multiple dependent operations.
+
+**Q. Row-level vs table-level locking?**
+
+**ANS :** Row locks protect specific rows; table locks affect operations on the table. Row locks usually allow more concurrency. The exact conflicts depend on the lock mode.
+
+**Q. What happens when a connection pool is exhausted?**
+
+**ANS :** New requests wait for a free connection or fail when a timeout is reached. Keep transactions short, release clients in finally, monitor waiting requests and size pools across all app instances.
+
+**Q. How do you run a transaction in Node.js using pg?**
+
+**ANS :** Get one client from the pool and use that same client for every statement in the transaction.
+
+```js
+const client = await pool.connect();
+try {
+  await client.query('BEGIN');
+  await client.query('UPDATE products SET stock = stock - 1 WHERE id = $1 AND stock > 0', [id]);
+  // Check rowCount before performing dependent operations.
+  await client.query('COMMIT');
+} catch (err) {
+  await client.query('ROLLBACK');
+  throw err;
+} finally {
+  client.release();
+}
+```
+
+**Q. What is cardinality and selectivity?**
+
+**ANS :** Column cardinality is the number of distinct values. Predicate selectivity describes the fraction of rows matching a condition. A condition matching few rows often benefits from an index.
+
+**Q. How do you secure a database?**
+
+**ANS :** Use separate application and migration roles, least-privilege GRANT/REVOKE, parameterized SQL, TLS, private network access and secure secrets. PostgreSQL row-level security can restrict which rows a role can access.
+
+**Q. What is an upsert?**
+
+**ANS :** Insert a row or update an existing row when a unique-key conflict occurs. PostgreSQL uses ON CONFLICT DO UPDATE; MySQL uses ON DUPLICATE KEY UPDATE.
+
+**Q. How do you implement idempotency using a database?**
+
+**ANS :** Store a unique request key and its result. Use a unique constraint and a transaction to prevent duplicate processing of the same operation. For external side effects, use provider idempotency keys or an outbox pattern.
+
+**Q. How do you handle production migrations?**
+
+**ANS :** Test on staging, use backward-compatible changes, deploy in stages, backfill in batches, monitor locks and keep a recovery plan. Avoid long blocking DDL during peak traffic.
 
 ---
 
@@ -863,10 +1188,10 @@ In MySQL, `change` is a reserved word, so it needs backticks.
 
 ```sql
 SELECT * FROM (
-  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at) AS rn
+  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at, id) AS rn
   FROM orders o
 ) t WHERE rn = 1;
--- PostgreSQL shortcut: SELECT DISTINCT ON (customer_id) * FROM orders ORDER BY customer_id, created_at;
+-- PostgreSQL shortcut: SELECT DISTINCT ON (customer_id) * FROM orders ORDER BY customer_id, created_at, id;
 ```
 
 **Q. Show order count per status as separate columns (pivot).**
@@ -899,81 +1224,7 @@ UPDATE t SET col = CASE WHEN col = 'A' THEN 'B' ELSE 'A' END;
 
 ---
 
-## <span style="color:#2563eb">**EXPLAIN ANALYZE**</span>
-
-**Q. How do you read an EXPLAIN ANALYZE output in PostgreSQL?**
-
-**ANS :**
-
-- **Seq Scan:** reads the whole table. Bad on big tables.
-- **Index Scan:** uses the index, then reads the table.
-- **Index Only Scan:** reads only the index. The best.
-- **Bitmap Heap Scan:** uses the index to find many rows, then reads them together.
-- Also check: actual rows vs estimated rows (if very different, run `ANALYZE`), which step takes the most time, and "rows removed by filter".
-
-**Q. How do you read EXPLAIN in MySQL?**
-
-**ANS :**
-
-- `type` (best → worst): `const` → `eq_ref` → `ref` → `range` → `index` → `ALL` (full table scan).
-- `key`: the index used. NULL means no index.
-- `rows`: how many rows MySQL expects to read.
-- `Extra`: `Using index` = good. `Using filesort` = extra sorting step. `Using temporary` = temporary table. The last two are warning signs.
-
-**Q. What are statistics in PostgreSQL?**
-
-**ANS :**
-
-Information about the data in each column: row count, most common values, NULL count. The planner uses it to guess how many rows a query will return, and then picks a plan. `ANALYZE` updates it. Old statistics → bad plans → slow queries.
-
----
-
-## <span style="color:#2563eb">**Concurrency — deeper**</span>
-
-**Q. What is MVCC?**
-
-**ANS :**
-
-Multi-Version Concurrency Control. When a row is updated, the database keeps the old version and creates a new one. Each transaction sees a "snapshot" of the data. So **readers don't block writers, and writers don't block readers.** In PostgreSQL, VACUUM later cleans the old versions.
-
-**Q. What is a deadlock? How do you prevent it?**
-
-**ANS :**
-
-Transaction A locks row 1 and waits for row 2. Transaction B locks row 2 and waits for row 1. Both wait forever. The database finds this and cancels one of them.
-Prevent it: always lock rows in the same order, keep transactions short, and retry when a deadlock error comes.
-
-**Q. Two requests update the same wallet balance at the same time. How do you keep it correct?**
-
-**ANS :**
-
-Do the check and the update in one statement:
-`UPDATE accounts SET balance = balance - 100 WHERE id = ? AND balance >= 100;`
-Or lock the row first with `SELECT ... FOR UPDATE`, or use a version column (optimistic locking).
-
----
-
 ## <span style="color:#2563eb">**Scaling**</span>
-
-**Q. What is connection pooling and why do you need it?**
-
-**ANS :** Opening a new database connection is slow, and PostgreSQL allows only a limited number of them. A pool keeps some connections open and reuses them. In Node.js: `pg.Pool`. In front of the database: PgBouncer.
-
-**Q. What is replication?**
-
-**ANS :**
-
-Copies of the database on other servers. The **primary** takes writes. **Replicas** copy the changes and serve reads.
-- PostgreSQL: replicas get the WAL from the primary (**streaming replication**).
-- MySQL: replicas read the **binlog**.
-- Problem: **replication lag**. A replica may be a little behind. So right after a user saves something, read it from the primary.
-
-**Q. What is the difference between partitioning and sharding?**
-
-**ANS :**
-
-- **Partitioning:** split one big table into smaller parts **inside the same database**. Example: one part per month.
-- **Sharding:** split data across **different database servers**. Example: users 1–1M on server A, the rest on server B. Harder, because joins and transactions across servers are difficult.
 
 **Q. When and how would you partition a table?**
 
@@ -1043,23 +1294,15 @@ A primary plus standby replicas. If the primary fails, a standby is promoted aut
 
 **Q. How do you build a rate limiter with Redis?**
 
-**ANS :** For each user, `INCR key` on every request. On the first hit, `EXPIRE key 60`. If the count goes over the limit (say 100) within 60 seconds, block the request.
-
-**Q. What problems can a cache have?**
-
-**ANS :**
-
-- **Stampede:** a popular key expires and many requests hit the DB together. Fix: let only one request rebuild it (lock).
-- **Avalanche:** many keys expire at the same time. Fix: add a small random time to each TTL.
-- **Penetration:** requests for data that doesn't exist always go to the DB. Fix: cache the "not found" result too, for a short time.
+**ANS :** For each user, `INCR key` on every request. On the first hit, `EXPIRE key 60`. If the count goes over the limit (say 100) within 60 seconds, block the request. Use a Lua script to make increment and initial expiry atomic; otherwise a crash between commands can leave a key without expiry.
 
 **Q. What happens when Redis memory is full?**
 
-**ANS :** It removes keys based on the **eviction policy**, like `allkeys-lru` (removes the least recently used keys).
+**ANS :** It follows the configured eviction policy. With `noeviction`, writes requiring more memory fail; `allkeys-lru` evicts approximately least recently used keys.
 
 **Q. Does Redis lose data on restart?**
 
-**ANS :** By default, mostly yes, unless persistence is on. **RDB** saves a snapshot every few minutes. **AOF** logs every write, so it is safer but bigger.
+**ANS :** It depends on persistence settings. Without persistence, data is lost on restart. **RDB** saves a snapshot every few minutes. **AOF** logs every write, so it is safer but bigger.
 
 **Q. Store sessions in the database or in Redis?**
 
@@ -1093,10 +1336,6 @@ A primary plus standby replicas. If the primary fails, a standby is promoted aut
 
 **ANS :** `DB::transaction(function () { ... ->lockForUpdate()->first(); ... });`
 
-**Q. How do you stop SQL injection?**
-
-**ANS :** Always use parameter binding (Prisma, Eloquent and `pg` do this for you). Never join user input into a SQL string. `$queryRawUnsafe` and `DB::raw` with user input are dangerous.
-
 ---
 
 ## <span style="color:#2563eb">**pgvector basics**</span>
@@ -1127,8 +1366,8 @@ A primary plus standby replicas. If the primary fails, a standby is promoted aut
 
 1. Add the column as nullable.
 2. Fill it in small batches.
-3. Then add NOT NULL.
-For indexes, use `CREATE INDEX CONCURRENTLY` (PostgreSQL), so the table isn't locked.
+3. Ensure new writes supply the value. In PostgreSQL, add a CHECK (column IS NOT NULL) NOT VALID constraint, validate it separately, then SET NOT NULL and remove the redundant check. This avoids a full scan during the final step on supported versions, but brief strong locks are still needed.
+For indexes, use `CREATE INDEX CONCURRENTLY` (PostgreSQL), which allows normal writes but still takes locks and cannot run inside a transaction block.
 
 **Q. How do you restrict a column to only some values?**
 
@@ -1146,7 +1385,7 @@ For each connection, PostgreSQL starts a separate process. Shared memory holds t
 
 ---
 
-## <span style="color:#2563eb">**MySQL — everything you should know (2 years on your CV)**</span>
+## <span style="color:#2563eb">**MySQL — everything you should know**</span>
 
 **Q. What is the difference between InnoDB and MyISAM?**
 
@@ -1192,7 +1431,7 @@ UPDATE accounts SET balance = balance - 500 WHERE id = 1;
 UPDATE accounts SET balance = balance + 500 WHERE id = 2;
 COMMIT;   -- or ROLLBACK if something fails
 ```
-Data also stays correct with foreign keys, UNIQUE / NOT NULL / CHECK constraints, `SELECT ... FOR UPDATE`, and `SAVEPOINT` (undo only part of a transaction). Only InnoDB supports transactions.
+Data also stays correct with foreign keys, UNIQUE / NOT NULL / CHECK constraints, `SELECT ... FOR UPDATE`, and `SAVEPOINT` (undo only part of a transaction). InnoDB supports transactions; MyISAM does not.
 
 **Q. How does MySQL handle locking? What problems come with high traffic?**
 
@@ -1308,10 +1547,70 @@ Limits: very short words and common words (stopwords) are ignored, ranking is ba
 **ANS :**
 
 - MySQL's `utf8` is only 3 bytes, so emojis break. Always use `utf8mb4`.
-- `ONLY_FULL_GROUP_BY`: every selected column must be in GROUP BY or inside an aggregate.
+- `ONLY_FULL_GROUP_BY`: selected nonaggregated columns must be grouped or functionally dependent on grouped columns (with supported exceptions).
 - Upsert: `INSERT ... ON DUPLICATE KEY UPDATE` (PostgreSQL: `ON CONFLICT DO UPDATE`).
 - Not in MySQL: `FULL OUTER JOIN`, `RETURNING`, `DISTINCT ON`.
 - `DATETIME` (no time zone) vs `TIMESTAMP` (saved as UTC, ends in the year 2038).
+
+---
+
+**Q. What other index types does PostgreSQL have?**
+
+**ANS :** Hash (only `=`), GIN (JSONB, arrays, full-text search), GiST (location, ranges), BRIN (huge tables in time order), partial index (`WHERE deleted_at IS NULL`).
+
+
+**Q. What other PostgreSQL features are good to know?**
+
+**ANS :** `RETURNING` (get back the changed rows), `FILTER` in aggregates, full-text search (`tsvector` + GIN), JSONB operators (`->`, `->>`, `@>`).
+
+
+**Q. HNSW vs IVFFlat (pgvector)?**
+
+**ANS :** HNSW: better results and fast, but uses more memory and takes longer to build. IVFFlat: builds faster, but you need data in the table before creating it.
+
+
+**Q. Prisma `migrate dev` vs `migrate deploy`?**
+
+**ANS :** `migrate dev` creates and runs migrations on your machine (it can reset the database). `migrate deploy` only runs existing migrations. Use it in production.
+
+
+## Additional often-asked questions
+
+**Q. What is a SAVEPOINT?**
+
+**ANS :** A named point inside a transaction. ROLLBACK TO SAVEPOINT undoes changes after that point without rolling back the whole transaction.
+
+**Q. What is a connection leak?**
+
+**ANS :** A checked-out connection is never returned to the pool. Eventually the pool runs out of available connections. Release clients in finally.
+
+**Q. What is a SARGable query?**
+
+**ANS :** A query whose conditions allow efficient index searching, such as salary = 49000 instead of salary + 1000 = 50000.
+
+**Q. JSON vs JSONB in PostgreSQL?**
+
+**ANS :** JSON stores the original text. JSONB stores a parsed binary representation, supports efficient operators and GIN indexing, but does not preserve whitespace or key order.
+
+**Q. CHAR vs VARCHAR vs TEXT in PostgreSQL?**
+
+**ANS :** CHAR pads to a fixed length, VARCHAR can enforce a maximum length, and TEXT has no declared length limit. VARCHAR and TEXT generally have similar performance.
+
+**Q. Soft delete vs hard delete?**
+
+**ANS :** Soft delete marks a row as deleted, usually with deleted_at. Hard delete removes it. Soft deletes need consistent filtering and careful uniqueness rules.
+
+**Q. Synchronous vs asynchronous replication?**
+
+**ANS :** Synchronous replication waits for configured replica acknowledgement before confirming a commit. Asynchronous replication does not wait, so replicas may lag and recent commits may be lost during failover.
+
+**Q. OLTP vs OLAP?**
+
+**ANS :** OLTP handles frequent small transactions. OLAP handles analytical queries over large datasets, such as reports and aggregations.
+
+**Q. What is PostgreSQL table bloat?**
+
+**ANS :** Extra space caused by old row versions and unused space. VACUUM makes space reusable; rewriting a table can reclaim disk space but may require strong locks.
 
 ---
 
@@ -1342,14 +1641,6 @@ SELECT DISTINCT customer_id FROM g GROUP BY customer_id, grp HAVING COUNT(*) >= 
 ```
 Trick: for days in a row, "date minus row number" gives the same value, so they fall in one group.
 
-**Q. What other index types does PostgreSQL have?**
-
-**ANS :** Hash (only `=`), GIN (JSONB, arrays, full-text search), GiST (location, ranges), BRIN (huge tables in time order), partial index (`WHERE deleted_at IS NULL`).
-
-**Q. What other PostgreSQL features are good to know?**
-
-**ANS :** `RETURNING` (get back the changed rows), `FILTER` in aggregates, full-text search (`tsvector` + GIN), JSONB operators (`->`, `->>`, `@>`).
-
 **Q. What is BCNF and 4NF?**
 
 **ANS :** BCNF: a stricter 3NF. Any column that decides another column must be a key. 4NF: don't keep two unrelated lists in one table. Example: a teacher's subjects and languages go in separate tables.
@@ -1364,19 +1655,11 @@ Trick: for days in a row, "date minus row number" gives the same value, so they 
 
 **Q. How do you make a lock with Redis?**
 
-**ANS :** `SET lock:key myvalue NX PX 30000`. It is set only if it doesn't exist, and expires after 30 seconds. Delete it only if the value is still yours.
+**ANS :** `SET lock:key myvalue NX PX 30000`. It is set only if it doesn't exist, and expires after 30 seconds. Use a unique ownership token and atomically compare and delete it with Lua. Expiry alone does not guarantee exclusive access after a lease expires.
 
 **Q. Redis vs Memcached?**
 
 **ANS :** Redis has more data types, can save to disk, and supports replication and pub/sub. Memcached is a simple key-value cache only.
-
-**Q. Prisma `migrate dev` vs `migrate deploy`?**
-
-**ANS :** `migrate dev` creates and runs migrations on your machine (it can reset the database). `migrate deploy` only runs existing migrations. Use it in production.
-
-**Q. HNSW vs IVFFlat (pgvector)?**
-
-**ANS :** HNSW: better results and fast, but uses more memory and takes longer to build. IVFFlat: builds faster, but you need data in the table before creating it.
 
 **Q. How do you stop double booking in a booking system?**
 
@@ -1386,11 +1669,17 @@ Trick: for days in a row, "date minus row number" gives the same value, so they 
 
 ## Self-test — you are ready when you can do these without notes
 
+- [ ] Explain parameter binding, least privilege, pool exhaustion, idempotency and safe migrations.
+- [ ] Run EXPLAIN ANALYZE on a realistic dataset and compare before/after plans.
+- [ ] Practise transactions in two database sessions, including deadlock retries.
+- [ ] Verify all CV examples against actual project code and measured results.
+
 **🔴 Must know (pass all):**
 - [ ] Write: second-highest salary, top 3 per department, customers with no orders, delete duplicates, last-item-in-stock — under 5 minutes each
 - [ ] Tell your slow-query and Redis stories with your real numbers
 - [ ] Answer all the "Questions from YOUR CV" out loud
 - [ ] Explain MySQL vs PostgreSQL from your own experience
+- [ ] Compare SQL syntax, data types, indexes, MVCC, locking, JSON and upsert in both databases
 - [ ] Explain why index `(a, b)` doesn't help `WHERE b = ?`
 - [ ] Explain ACID and the 4 isolation levels
 - [ ] Explain and fix N+1; explain keyset pagination
