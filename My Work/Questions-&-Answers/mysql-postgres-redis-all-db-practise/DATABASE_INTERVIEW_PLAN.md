@@ -170,8 +170,19 @@ DELETE FROM customers a USING customers b
 WHERE a.email = b.email AND a.id > b.id;
 
 -- MySQL
+
+---WAY 1
 DELETE a FROM customers a
 JOIN customers b ON a.email = b.email AND a.id > b.id;
+
+---WAY 2
+Delete FROM customers where Id NOT in 
+(
+	select Id from 
+	(
+		SELECT MIN(ID) as Id, email, count(*) as cnt FROM customers group by email 
+	) as t
+);
 ```
 
 **Q. Find employees who earn more than their department's average.**
