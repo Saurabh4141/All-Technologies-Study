@@ -27,6 +27,7 @@ departments(id, name)
 customers(id, name, email, city, created_at)
 orders(id, customer_id, amount, status, created_at)
 products(id, name, stock)
+order_items(order_id, product_id, quantity, unit_price)
 ```
 
 **Q. Find the second-highest salary. (Write it in 2 ways.)** — the most asked SQL question
@@ -200,6 +201,83 @@ SELECT * FROM (
   SELECT e.*, AVG(salary) OVER (PARTITION BY dept_id) AS dept_avg FROM employees e WHERE dept_id IS NOT NULL AND salary IS NOT NULL
 ) t WHERE salary > dept_avg;
 ```
+
+**Q. Find employees earning more than the company's average salary.**
+
+**ANS :**
+
+```sql
+SELECT * FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees);
+```
+The subquery runs once and gives one number: the average salary of the whole company. `AVG` ignores NULL salaries.
+
+**Q. Find the highest-paid employee in each department.**
+
+**ANS :**
+
+```sql
+SELECT * FROM (
+  SELECT e.*, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk
+  FROM employees e
+  WHERE dept_id IS NOT NULL AND salary IS NOT NULL
+) t WHERE rnk = 1;
+```
+`DENSE_RANK` returns every employee who ties for the top salary. Use `ROW_NUMBER` if you need exactly one employee per department.
+
+**Q. Find employees having the same salary.**
+
+**ANS :**
+
+```sql
+SELECT * FROM employees
+WHERE salary IN (
+  SELECT salary FROM employees
+  WHERE salary IS NOT NULL
+  GROUP BY salary
+  HAVING COUNT(*) > 1
+)
+ORDER BY salary;
+```
+The subquery finds salaries that appear more than once. The outer query returns the employees with those salaries.
+
+**Q. Find employees who joined in the last 30 days.**
+
+**ANS :**
+
+```sql
+-- PostgreSQL
+SELECT * FROM employees
+WHERE hire_date >= CURRENT_DATE - INTERVAL '30 days';
+
+-- MySQL
+SELECT * FROM employees
+WHERE hire_date >= CURDATE() - INTERVAL 30 DAY;
+```
+Keep `hire_date` alone on the left side, without a function around it, so an index on `hire_date` can be used.
+
+**Q. Find customers who placed more than 3 orders in the last month.**
+
+**ANS :** "Last month" here means the previous calendar month.
+
+```sql
+-- PostgreSQL
+SELECT customer_id, COUNT(*) AS order_count
+FROM orders
+WHERE created_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month'
+  AND created_at <  date_trunc('month', CURRENT_DATE)
+GROUP BY customer_id
+HAVING COUNT(*) > 3;
+
+-- MySQL (only the date range is different)
+SELECT customer_id, COUNT(*) AS order_count
+FROM orders
+WHERE created_at >= DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01')
+  AND created_at <  DATE_FORMAT(CURDATE(), '%Y-%m-01')
+GROUP BY customer_id
+HAVING COUNT(*) > 3;
+```
+`WHERE` filters the orders before grouping. `HAVING` filters the groups after counting. If the interviewer means "the last 30 days", use `created_at >= NOW() - INTERVAL '30 days'` instead.
 
 **Q. Only 1 item is left in stock. Two users click "Buy" at the same time. How do you stop selling it twice?**
 
@@ -1229,6 +1307,119 @@ WHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.id);
 ```sql
 UPDATE t SET col = CASE WHEN col = 'A' THEN 'B' ELSE 'A' END;
 ```
+
+**Q. Calculate each product's percentage contribution to total sales.**
+
+**ANS :**
+
+```sql
+SELECT p.name,
+       SUM(oi.quantity * oi.unit_price) AS sales,
+       ROUND(100.0 * SUM(oi.quantity * oi.unit_price)
+             / SUM(SUM(oi.quantity * oi.unit_price)) OVER (), 2) AS pct
+FROM order_items oi
+JOIN products p ON p.id = oi.product_id
+GROUP BY p.id, p.name
+ORDER BY sales DESC;
+```
+`SUM(...) OVER ()` adds up the sales of all products, which gives the total. `100.0` avoids integer division. Works in PostgreSQL and MySQL 8.
+
+**Q. Find missing IDs in a sequence.**
+
+**ANS :**
+
+```sql
+-- PostgreSQL and MySQL 8: show each gap as a range
+SELECT id + 1 AS gap_start, next_id - 1 AS gap_end
+FROM (
+  SELECT id, LEAD(id) OVER (ORDER BY id) AS next_id
+  FROM orders
+) t
+WHERE next_id - id > 1;
+
+-- PostgreSQL: list every missing ID
+SELECT s.id
+FROM generate_series((SELECT MIN(id) FROM orders), (SELECT MAX(id) FROM orders)) AS s(id)
+LEFT JOIN orders o ON o.id = s.id
+WHERE o.id IS NULL;
+```
+`LEAD(id)` = the ID in the next row. If the next ID is more than 1 higher, the IDs in between are missing.
+
+**Q. Find the complete employee-manager hierarchy using a recursive CTE.**
+
+**ANS :**
+
+```sql
+WITH RECURSIVE tree AS (
+  -- Start: the top boss (no manager)
+  SELECT id, name, manager_id, 1 AS level
+  FROM employees
+  WHERE manager_id IS NULL
+
+  UNION ALL
+
+  -- Repeat: add the people who report to the previous level
+  SELECT e.id, e.name, e.manager_id, t.level + 1
+  FROM employees e
+  JOIN tree t ON e.manager_id = t.id
+)
+SELECT * FROM tree ORDER BY level, id;
+```
+The first part runs once. The second part keeps running until no new rows are found. Same syntax in PostgreSQL and MySQL 8.
+
+**Q. Find the top 3 best-selling products every month.**
+
+**ANS :**
+
+```sql
+-- PostgreSQL
+WITH monthly AS (
+  SELECT date_trunc('month', o.created_at) AS month,
+         oi.product_id,
+         SUM(oi.quantity) AS units_sold
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.id
+  GROUP BY 1, 2
+)
+SELECT * FROM (
+  SELECT m.*, DENSE_RANK() OVER (PARTITION BY month ORDER BY units_sold DESC) AS rnk
+  FROM monthly m
+) t
+WHERE rnk <= 3
+ORDER BY month, rnk;
+```
+In MySQL 8, replace `date_trunc('month', o.created_at)` with `DATE_FORMAT(o.created_at, '%Y-%m-01')`. `PARTITION BY month` = start the ranking again for every month.
+
+**Q. Find customers who ordered last month but not this month.**
+
+**ANS :**
+
+```sql
+-- PostgreSQL
+SELECT DISTINCT o.customer_id
+FROM orders o
+WHERE o.created_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month'
+  AND o.created_at <  date_trunc('month', CURRENT_DATE)
+  AND NOT EXISTS (
+    SELECT 1 FROM orders o2
+    WHERE o2.customer_id = o.customer_id
+      AND o2.created_at >= date_trunc('month', CURRENT_DATE)
+  );
+```
+In MySQL, use `DATE_FORMAT(CURDATE(), '%Y-%m-01')` for the start of this month and `DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01')` for the start of last month.
+
+**Q. Extract the domain name from an email address.**
+
+**ANS :**
+
+```sql
+-- PostgreSQL
+SELECT email, SPLIT_PART(email, '@', 2) AS domain FROM customers;
+
+-- MySQL
+SELECT email, SUBSTRING_INDEX(email, '@', -1) AS domain FROM customers;
+```
+`SPLIT_PART(email, '@', 2)` = the part after `@`. `SUBSTRING_INDEX(email, '@', -1)` = everything after the last `@`.
 
 ---
 
