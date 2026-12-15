@@ -1,4 +1,4 @@
-# Rules for interview answers (My Work/Questions-&-Answers/*.md)
+# Rules for interview answers (Questions-&-Answers/*.md)
 
 Follow these for every answer you write or edit:
 
