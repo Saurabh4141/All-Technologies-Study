@@ -1,5 +1,7 @@
 # PHP – Interview Questions & Answers
 
+## Interview Questions (asked in real interviews)
+
 Questions that were really asked in interviews (company rounds, online interview reports, YouTube
 interviews).
 Ordered by priority: the question asked by the most interviewers comes first.
@@ -341,7 +343,7 @@ In short: final class = no child class; final method = no override, but it can s
 
 ---
 
-## More practice questions (not yet asked in a real interview)
+## Only Study Questions (not asked in an interview yet)
 
 Theory questions from a practice list that were not already in this file. Their coding questions
 are in `Coding Round/PHP/PHP_Coding_Practice.md`.

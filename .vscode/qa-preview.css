@@ -21,3 +21,38 @@ body.vscode-high-contrast h5 {
   border-left-color: #4493f8;
   background: rgba(68, 147, 248, 0.12);
 }
+
+/* Section headings (## ...) - each section has its own colour.
+   Matched by the heading id VS Code generates, so other ## headings are not affected. */
+
+h2[id^="interview-questions"],
+h2[id^="only-study-questions"],
+h2[id="what-to-study-first"] {
+  font-size: 1.6em;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  margin-top: 2em;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* asked in real interviews - green */
+h2[id^="interview-questions"] {
+  background: #1a7f37;
+  border-left: 8px solid #0e4d20;
+}
+
+/* only study / not asked yet - orange */
+h2[id^="only-study-questions"] {
+  background: #c2410c;
+  border-left: 8px solid #7c2d12;
+}
+
+/* what to study first - purple */
+h2[id="what-to-study-first"] {
+  background: #6e40c9;
+  border-left: 8px solid #3d2470;
+}

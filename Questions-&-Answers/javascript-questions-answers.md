@@ -1,5 +1,7 @@
 # JavaScript – Interview Questions & Answers
 
+## Interview Questions (asked in real interviews)
+
 Questions that were really asked in interviews (company rounds, online interview reports, YouTube
 interviews).
 Ordered by priority: the question asked by the most interviewers comes first.
@@ -947,7 +949,7 @@ In short: currying = one argument at a time, powered by closures.
 
 ---
 
-## More questions from revision PDFs (not yet asked in a real interview)
+## Only Study Questions (not asked in an interview yet)
 
 Ordered by topic priority: questions from the most-asked topics come first.
 

@@ -1,10 +1,12 @@
 # Node.js – Interview Questions & Answers
 
+## Interview Questions (asked in real interviews)
+
 Questions that were really asked in interviews (company rounds, online interview reports, YouTube
 interviews).
 Ordered by priority: the question asked by the most interviewers comes first.
 
-# What is Node.js?
+##### What is Node.js?
  -- Node.js is a JavaScript runtime that allows us to execute JavaScript outside the browser, such as on a server.
  -- It uses the V8 JavaScript engine and supports asynchronous, non-blocking I/O
 
@@ -231,16 +233,7 @@ In short: `express()` → `app.use()` → `app.get/post()` → `app.listen()`.
 
 
 
-##### 6. What exactly is Non-Blocking I/O?
-
-*(Not asked in a real interview yet · From: my notes)*
-
-==> Non-Blocking I/O means the program does not wait for an input/output operation to finish
-before continuing with other tasks.
-
----
-
-##### 7. If Node.js is single-threaded, how does it handle concurrency?
+##### 6. If Node.js is single-threaded, how does it handle concurrency?
 
 *(Asked 2×: Kyndryl, Bajaj Finserv)*
 
@@ -280,7 +273,7 @@ In short: Node doesn't wait for I/O, so one thread can juggle thousands of reque
 
 ---
 
-##### 8. Which npm modules do you commonly use, and why that library (e.g. nodemon)?
+##### 7. Which npm modules do you commonly use, and why that library (e.g. nodemon)?
 
 *(Asked 2×: Tech Mahindra (YT), Web3Dev)*
 
@@ -342,7 +335,7 @@ dev restarts.
 
 ---
 
-##### 9. What are the phases of the Node.js event loop?
+##### 8. What are the phases of the Node.js event loop?
 
 *(Asked 1×: Senior Node.js round (YT))*
 
@@ -372,7 +365,7 @@ Memory trick: **T-P-I-P-C-C** → Timers, Pending, Idle, Poll, Check, Close.
 
 ---
 
-##### 10. Output: setTimeout vs Promise order
+##### 9. Output: setTimeout vs Promise order
 
 *(Asked 1×: Hitachi)*
 
@@ -404,7 +397,7 @@ In short: sync → microtasks → timers.
 
 ---
 
-##### 11. Output: console.log / setTimeout / Promise.then / process.nextTick order
+##### 10. Output: console.log / setTimeout / Promise.then / process.nextTick order
 
 *(Asked 1×: Irpgrammer Solutions)*
 
@@ -437,7 +430,7 @@ In short: sync → nextTick → Promise → setTimeout.
 
 ---
 
-##### 12. Output: console.log, two Promise.then chains and setTimeout(0) (A D E C F B)
+##### 11. Output: console.log, two Promise.then chains and setTimeout(0) (A D E C F B)
 
 *(Asked 1×: TechM)*
 
@@ -484,7 +477,7 @@ In short: a chained `.then` joins the queue only when the previous `.then` finis
 
 ---
 
-##### 13. Output: console.log('first'), setTimeout logging 'second', console.log('third')
+##### 12. Output: console.log('first'), setTimeout logging 'second', console.log('third')
 
 *(Asked 1×: Tech Mahindra (YT))*
 
@@ -510,7 +503,7 @@ In short: `setTimeout 0` means "as soon as the stack is empty", not "now".
 
 ---
 
-##### 14. What is the difference between an HTTP connection and a socket connection?
+##### 13. What is the difference between an HTTP connection and a socket connection?
 
 *(Asked 1×: EarlyCoder 5-yr Node (YT))*
 
@@ -548,7 +541,7 @@ In short: HTTP = ask and get one answer; socket = an open two-way phone line.
 
 ---
 
-##### 15. How do you authenticate a socket connection? How do you pass the JWT?
+##### 14. How do you authenticate a socket connection? How do you pass the JWT?
 
 *(Asked 1×: Senior Node Ep.32 (YT))*
 
@@ -586,7 +579,7 @@ In short: token in `auth` → verify in `io.use()` → attach user to `socket.da
 
 ---
 
-##### 16. Does the socket handshake start from the front end or the back end?
+##### 15. Does the socket handshake start from the front end or the back end?
 
 *(Asked 1×: Senior Node Ep.32 (YT))*
 
@@ -600,7 +593,7 @@ In short: The client initiates the connection, and the server accepts it.
 
 ---
 
-##### 17. How do you validate the token when there is no middleware on the front end?
+##### 16. How do you validate the token when there is no middleware on the front end?
 
 *(Asked 1×: Senior Node Ep.32 (YT))*
 
@@ -611,7 +604,7 @@ allowed; otherwise, it is rejected.
 
 ---
 
-##### 18. Is passing the token directly in the socket payload secure?
+##### 17. Is passing the token directly in the socket payload secure?
 
 *(Asked 1×: Senior Node Ep.32 (YT))*
 
@@ -628,7 +621,7 @@ In short: token once in the handshake, over `wss://`, never in every message or 
 
 ---
 
-##### 19. Which socket handshake objects can carry the token (e.g. auth, query)?
+##### 18. Which socket handshake objects can carry the token (e.g. auth, query)?
 
 *(Asked 1×: Senior Node Ep.32 (YT))*
 
@@ -659,7 +652,7 @@ In short: use `auth`; avoid `query`.
 
 ---
 
-##### 20. Create a Node.js server using the http module
+##### 19. Create a Node.js server using the http module
 
 *(Asked 1×: TCS)*
 
@@ -696,7 +689,7 @@ In short: `http.createServer((req, res) => ...)` + `res.writeHead()` + `res.end(
 
 ---
 
-##### 21. Create an API using any backend framework (Node.js)
+##### 20. Create an API using any backend framework (Node.js)
 
 *(Asked 1×: Bajaj Finserv)*
 
@@ -747,7 +740,7 @@ In short: `express.json()` + one route per HTTP method + proper status codes.
 
 ---
 
-##### 22. Which framework have you used for Node.js in your projects / microservices?
+##### 21. Which framework have you used for Node.js in your projects / microservices?
 
 *(Asked 1×: Tech Mahindra (YT))*
 
@@ -759,7 +752,7 @@ APIs and backend services.
 
 ---
 
-##### 23. Why is Node.js single-threaded?
+##### 22. Why is Node.js single-threaded?
 
 *(Asked 1×: Bajaj Finserv)*
 
@@ -776,7 +769,7 @@ In short: one JS thread = no locks, low memory, and enough for work that is most
 
 ---
 
-##### 24. How do you handle high concurrency (non-blocking code)?
+##### 23. How do you handle high concurrency (non-blocking code)?
 
 *(Asked 1×: Wipro)*
 
@@ -799,7 +792,7 @@ In short: keep the one JS thread free, so it can keep accepting new requests.
 
 ---
 
-##### 25. Why is Node.js able to handle many requests? Is Node.js multi-threaded?
+##### 24. Why is Node.js able to handle many requests? Is Node.js multi-threaded?
 
 *(Asked 1×: Tech Mahindra (YT))*
 
@@ -818,7 +811,7 @@ In short: "single-threaded for running JS, multi-threaded under the hood."
 
 ---
 
-##### 26. How would you define the term I/O?
+##### 25. How would you define the term I/O?
 
 *(Asked 1×: Bajaj Finserv)*
 
@@ -831,7 +824,7 @@ In short: I/O = the process reading from or writing to the outside world.
 
 ---
 
-##### 27. What is the difference between module.exports and exports? (purpose of module.exports)
+##### 26. What is the difference between module.exports and exports? (purpose of module.exports)
 
 *(Asked 1×: Tech Mahindra (YT))*
 
@@ -866,7 +859,7 @@ In short: always safe to use `module.exports`; use `exports.x` only to add prope
 
 ---
 
-##### 28. What is a circular dependency in Node.js?
+##### 27. What is a circular dependency in Node.js?
 
 *(Asked 1×: Senior Node.js round (YT))*
 
@@ -893,7 +886,7 @@ In short: circular require = half-loaded module = `undefined` values.
 
 ---
 
-##### 29. What are the globals / global object in Node.js?
+##### 28. What are the globals / global object in Node.js?
 
 *(Asked 1×: Senior Node.js round (YT))*
 
@@ -918,7 +911,7 @@ are per-module.
 
 ---
 
-##### 30. What is the difference between Node and Node.js?
+##### 29. What is the difference between Node and Node.js?
 
 *(Asked 1×: Deloitte (YT))*
 
@@ -927,7 +920,7 @@ are per-module.
 
 ---
 
-##### 31. What are the drawbacks of Node.js?
+##### 30. What are the drawbacks of Node.js?
 
 *(Asked 1×: Bajaj Finserv)*
 
@@ -949,7 +942,7 @@ handling to avoid blocking the event loop.
 
 ---
 
-##### 32. Explain REST APIs
+##### 31. Explain REST APIs
 
 *(Asked 1×: TCS (online))*
 
@@ -966,7 +959,7 @@ In short: resources as URLs + HTTP methods as verbs + JSON + status codes, state
 
 ---
 
-##### 33. How does an API work?
+##### 32. How does an API work?
 
 *(Asked 1×: Web3Dev)*
 
@@ -988,7 +981,7 @@ In short: request in → middleware → logic → response out.
 
 ---
 
-##### 34. Which REST API methods have you used (GET, POST, PUT, PATCH, DELETE)?
+##### 33. Which REST API methods have you used (GET, POST, PUT, PATCH, DELETE)?
 
 *(Asked 1×: American Express)*
 
@@ -1012,7 +1005,7 @@ In short: request in → middleware → logic → response out.
 
 ---
 
-##### 35. Explain the architecture and implementation of a RESTful API you developed
+##### 34. Explain the architecture and implementation of a RESTful API you developed
 
 *(Asked 1×: Upelars)*
 
@@ -1040,7 +1033,7 @@ the body and returns 201. All responses have the same JSON shape and proper stat
 
 ---
 
-##### 36. What is the difference between process.nextTick() and setImmediate()? Which runs first?
+##### 35. What is the difference between process.nextTick() and setImmediate()? Which runs first?
 
 *(Asked 1×: TCS/Infosys/Accenture short (YT))*
 
@@ -1074,7 +1067,7 @@ In short: nextTick = "right now, before anything else"; setImmediate = "next che
 
 ---
 
-##### 37. Why does process.nextTick() run before setImmediate()?
+##### 36. Why does process.nextTick() run before setImmediate()?
 
 *(Asked 1×: TCS/Infosys/Accenture short (YT))*
 
@@ -1089,7 +1082,7 @@ In short: nextTick skips the queue; setImmediate waits its turn in the loop.
 
 ---
 
-##### 38. What is the difference between setImmediate() and setTimeout()?
+##### 37. What is the difference between setImmediate() and setTimeout()?
 
 *(Asked 1×: Tech Mahindra (YT))*
 
@@ -1128,7 +1121,7 @@ In short: setTimeout = timers phase, after a delay; setImmediate = check phase, 
 
 ---
 
-##### 39. How do you implement centralized error handling in Express?
+##### 38. How do you implement centralized error handling in Express?
 
 *(Asked 1×: Wipro)*
 
@@ -1173,7 +1166,7 @@ app.use((err, req, res, next) => {
 
 ---
 
-##### 40. How do you handle unexpected exceptions (uncaughtException / unhandledRejection)?
+##### 39. How do you handle unexpected exceptions (uncaughtException / unhandledRejection)?
 
 *(Asked 1×: Tech Mahindra (YT))*
 
@@ -1203,7 +1196,7 @@ In short: Catch the process-level error, log it, exit safely, and let PM2 restar
 
 ---
 
-##### 41. How do you get the error object in a callback (error-first callbacks)?
+##### 40. How do you get the error object in a callback (error-first callbacks)?
 
 *(Asked 1×: Tech Mahindra (YT))*
 
@@ -1231,7 +1224,7 @@ In short: `(err, result) => { if (err) return ...; }` – error always comes fir
 
 ---
 
-##### 42. How can you improve Node.js application performance?
+##### 41. How can you improve Node.js application performance?
 
 *(Asked 1×: Deloitte)*
 
@@ -1249,7 +1242,7 @@ In short: free event loop + cache + fast DB + all CPU cores + measure first.
 
 ---
 
-##### 43. If 10k requests hit your API, how will you handle them efficiently?
+##### 42. If 10k requests hit your API, how will you handle them efficiently?
 
 *(Asked 1×: American Express)*
 
@@ -1267,7 +1260,7 @@ In short: non-blocking code + cache + pool + more processes + queues.
 
 ---
 
-##### 44. An API takes 10 seconds and must respond in 2–3 seconds. What steps do you take to optimize it?
+##### 43. An API takes 10 seconds and must respond in 2–3 seconds. What steps do you take to optimize it?
 
 *(Asked 1×: Senior Node.js round (YT))*
 
@@ -1292,7 +1285,7 @@ In short: measure → fix the biggest bottleneck → measure again.
 
 ---
 
-##### 45. Write sample code to connect a Node.js application to a database
+##### 44. Write sample code to connect a Node.js application to a database
 
 *(Asked 1×: Persistent Systems)*
 
@@ -1344,7 +1337,7 @@ Create the pool once at startup and reuse it everywhere.
 
 ---
 
-##### 46. How do you do database operations in Node.js?
+##### 45. How do you do database operations in Node.js?
 
 *(Asked 1×: Wipro)*
 
@@ -1360,7 +1353,7 @@ handling.
 
 ---
 
-##### 47. Write a GET API that queries MySQL and finds the employee with a given id
+##### 46. Write a GET API that queries MySQL and finds the employee with a given id
 
 *(Asked 1×: Bajaj Finserv)*
 
@@ -1414,7 +1407,7 @@ try/catch.
 
 ---
 
-##### 48. How do you handle/implement asynchronous operations in Node.js?
+##### 47. How do you handle/implement asynchronous operations in Node.js?
 
 *(Asked 1×: Deloitte)*
 
@@ -1431,7 +1424,7 @@ In short: callbacks → Promises → async/await.
 
 ---
 
-##### 49. What is libuv and what role does it play in Node.js?
+##### 48. What is libuv and what role does it play in Node.js?
 
 *(Asked 1×: Persistent Systems)*
 
@@ -1460,7 +1453,7 @@ Node.js handle multiple operations without blocking the main JavaScript thread.
 
 ---
 
-##### 50. Explain Node.js and its event-driven model (what does event-driven programming mean?)
+##### 49. Explain Node.js and its event-driven model (what does event-driven programming mean?)
 
 *(Asked 1×: One97 Paytm)*
 
@@ -1478,7 +1471,7 @@ than waiting for each operation to finish.
 
 ---
 
-##### 51. What are streams in Node.js?
+##### 50. What are streams in Node.js?
 
 *(Asked 1×: Wipro)*
 
@@ -1509,7 +1502,7 @@ In short: streams = low memory + start working before all the data has arrived.
 
 ---
 
-##### 52. An API generates a large PDF and frequently times out. How would you troubleshoot and solve this?
+##### 51. An API generates a large PDF and frequently times out. How would you troubleshoot and solve this?
 
 *(Asked 1×: LinkedIn interview post (Node.js round))*
 
@@ -1553,7 +1546,7 @@ later.
 
 ---
 
-##### 53. Have you worked with Redis? How does it work, and where would you use it?
+##### 52. Have you worked with Redis? How does it work, and where would you use it?
 
 *(Asked 1×: LinkedIn interview post (Node.js round))*
 
@@ -1596,9 +1589,18 @@ limiting.
 
 ---
 
-## More questions from revision PDFs (not yet asked in a real interview)
+## Only Study Questions (not asked in an interview yet)
 
 Ordered by topic priority: questions from the most-asked topics come first.
+
+---
+
+##### 53. What exactly is Non-Blocking I/O?
+
+*(Not asked in a real interview yet · From: my notes)*
+
+==> Non-Blocking I/O means the program does not wait for an input/output operation to finish
+before continuing with other tasks.
 
 ---
 

@@ -15,7 +15,7 @@ My interview preparation notes, organised by technology and company.
 | File | Real-interview questions | From revision PDFs |
 |---|:-:|:-:|
 | `ai-llm-ml-questions-answers.md` | 80 | – |
-| `nodejs-questions-answers.md` | 52 | 39 |
+| `nodejs-questions-answers.md` | 52 | 40 |
 | `react-nextjs-questions-answers.md` | 37 | – |
 | `javascript-questions-answers.md` | 32 | 1 |
 | `security-auth-questions-answers.md` | 28 | 4 |

@@ -1,5 +1,7 @@
 # Laravel – Interview Questions & Answers
 
+## Interview Questions (asked in real interviews)
+
 Questions that were really asked in interviews (company rounds, online interview reports, YouTube
 interviews).
 Ordered by priority: the question asked by the most interviewers comes first.
@@ -402,7 +404,7 @@ In short: language files + `__()` + `App::setLocale()`.
 
 ---
 
-## More practice questions (not yet asked in a real interview)
+## Only Study Questions (not asked in an interview yet)
 
 Coding questions from a practice list that were not already in this file.
 

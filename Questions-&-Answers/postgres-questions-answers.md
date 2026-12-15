@@ -1,5 +1,7 @@
 # PostgreSQL – Interview Questions & Answers
 
+## Interview Questions (asked in real interviews)
+
 Questions that were really asked in interviews (reported by candidates on Glassdoor, AmbitionBox
 and LeetCode Discuss).
 Ordered by priority: the question asked by the most interviewers comes first.
