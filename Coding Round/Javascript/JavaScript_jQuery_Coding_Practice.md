@@ -14,7 +14,7 @@ Run each JavaScript answer independently with Node.js 22 (`node app.cjs`). For j
 
 ## JavaScript — 🔴 MUST KNOW
 
-**Q. [3–5 years] Reverse a string without reverse().**
+##### 1. [3–5 years] Reverse a string without reverse()
 
 **ANS :**
 
@@ -26,7 +26,7 @@ console.log(reverse('hello')); // olleh
 ```
 
 
-**Q. [3–5 years] Check whether a string is a palindrome.**
+##### 2. [3–5 years] Check whether a string is a palindrome
 
 **ANS :**
 
@@ -41,7 +41,7 @@ console.log(isPalindrome('Madam')); // true
 ```
 
 
-**Q. [3–5 years] Find the second-largest distinct number.**
+##### 3. [3–5 years] Find the second-largest distinct number
 
 **ANS :**
 
@@ -53,7 +53,7 @@ console.log(secondLargest([5,5,3,1])); // 3
 ```
 
 
-**Q. [3–5 years] Remove duplicate values from an array.**
+##### 4. [3–5 years] Remove duplicate values from an array
 
 **ANS :**
 
@@ -65,7 +65,7 @@ console.log(unique([1,2,1])); // [1,2]
 ```
 
 
-**Q. [3–5 years] Count occurrences of each character.**
+##### 5. [3–5 years] Count occurrences of each character
 
 **ANS :**
 
@@ -81,7 +81,7 @@ console.log(Object.fromEntries(frequency('aba'))); // {a:2,b:1}
 ```
 
 
-**Q. [3–5 years] Find the first non-repeating character.**
+##### 6. [3–5 years] Find the first non-repeating character
 
 **ANS :**
 
@@ -97,7 +97,7 @@ console.log(firstUnique('aabbc')); // c
 ```
 
 
-**Q. [3–5 years] Check whether two strings are anagrams.**
+##### 7. [3–5 years] Check whether two strings are anagrams
 
 **ANS :**
 
@@ -110,7 +110,7 @@ console.log(isAnagram('listen','silent')); // true
 ```
 
 
-**Q. [3–5 years] Find missing number from 1 to N (one missing, no duplicates).**
+##### 8. [3–5 years] Find missing number from 1 to N (one missing, no duplicates)
 
 **ANS :**
 
@@ -122,7 +122,7 @@ console.log(missing([1,2,4],4)); // 3
 ```
 
 
-**Q. [3–5 years] Find two numbers whose sum equals a target.**
+##### 9. [3–5 years] Find two numbers whose sum equals a target
 
 **ANS :**
 
@@ -141,7 +141,7 @@ console.log(twoSum([2,7,11],9)); // [0,1]
 ```
 
 
-**Q. [3–5 years] Flatten a nested array without flat().**
+##### 10. [3–5 years] Flatten a nested array without flat()
 
 **ANS :**
 
@@ -153,7 +153,7 @@ console.log(flatten([1,[2,[3]]])); // [1,2,3]
 ```
 
 
-**Q. [3–5 years] Group employees by department.**
+##### 11. [3–5 years] Group employees by department
 
 **ANS :**
 
@@ -169,7 +169,7 @@ console.log(grouped); // groups by dept
 ```
 
 
-**Q. [3–5 years] Sort employees by salary without modifying the original array.**
+##### 12. [3–5 years] Sort employees by salary without modifying the original array
 
 **ANS :**
 
@@ -182,7 +182,7 @@ console.log(sorted); // descending salary
 ```
 
 
-**Q. [3–5 years] Find duplicate numbers.**
+##### 13. [3–5 years] Find duplicate numbers
 
 **ANS :**
 
@@ -199,7 +199,7 @@ console.log([...duplicates]); // [1]
 ```
 
 
-**Q. [3–5 years] Implement debounce.**
+##### 14. [3–5 years] Implement debounce
 
 **ANS :**
 
@@ -217,7 +217,7 @@ const run = debounce(console.log,100); run('a'); run('b'); // b
 ```
 
 
-**Q. [3–5 years] Implement throttle (leading edge).**
+##### 15. [3–5 years] Implement throttle (leading edge)
 
 **ANS :**
 
@@ -235,7 +235,7 @@ const run = throttle(console.log,100); run('a'); run('b'); // a
 ```
 
 
-**Q. [3–5 years] Split an array into chunks of size N.**
+##### 16. [3–5 years] Split an array into chunks of size N
 
 **ANS :**
 
@@ -252,7 +252,7 @@ console.log(chunk([1,2,3],2)); // [[1,2],[3]]
 ```
 
 
-**Q. [3–5 years] Implement a closure-based counter.**
+##### 17. [3–5 years] Implement a closure-based counter
 
 **ANS :**
 
@@ -267,7 +267,7 @@ const next = counter(); console.log(next(),next()); // 1 2
 ```
 
 
-**Q. [3–5 years] Find intersection of two arrays (unique values).**
+##### 18. [3–5 years] Find intersection of two arrays (unique values)
 
 **ANS :**
 
@@ -281,7 +281,7 @@ console.log(intersection); // [2]
 ```
 
 
-**Q. [3–5 years] Find the longest substring without repeating characters.**
+##### 19. [3–5 years] Find the longest substring without repeating characters
 
 **ANS :**
 
@@ -301,7 +301,7 @@ console.log(longest('abcabcbb')); // abc
 ```
 
 
-**Q. [3–5 years] Find the total price of active products.**
+##### 20. [3–5 years] Find the total price of active products
 
 **ANS :**
 
@@ -313,7 +313,7 @@ console.log(products.filter(p=>p.active).reduce((sum,p)=>sum+p.price,0)); // 40
 ```
 
 
-**Q. [3–5 years] Implement Promise.all for an iterable.**
+##### 21. [3–5 years] Implement Promise.all for an iterable
 
 **ANS :**
 
@@ -333,7 +333,7 @@ all([Promise.resolve(1),2]).then(console.log); // [1,2]
 ```
 
 
-**Q. [3–5 years] Check whether a value is an array.**
+##### 22. [3–5 years] Check whether a value is an array
 
 **ANS :**
 
@@ -346,7 +346,7 @@ console.log(Object.prototype.toString.call([]) === '[object Array]'); // true
 ```
 
 
-**Q. [3–5 years] Empty an array (and know which way affects other references).**
+##### 23. [3–5 years] Empty an array (and know which way affects other references)
 
 **ANS :**
 
@@ -367,7 +367,7 @@ console.log(b, c);     // [] []
 ```
 
 
-**Q. [3–5 years] Check whether a number is an integer.**
+##### 24. [3–5 years] Check whether a number is an integer
 
 **ANS :**
 
@@ -382,7 +382,7 @@ console.log(isInt(10), isInt(10.1));  // true false
 ```
 
 
-**Q. [3–5 years] Find the second-smallest distinct number.**
+##### 25. [3–5 years] Find the second-smallest distinct number
 
 **ANS :**
 
@@ -401,7 +401,7 @@ console.log(secondSmallest([5, 1, 1, 3, 2])); // 2
 ```
 
 
-**Q. [3–5 years] Reverse an array without reverse().**
+##### 26. [3–5 years] Reverse an array without reverse()
 
 **ANS :**
 
@@ -417,7 +417,7 @@ console.log(reverseArray([1, 2, 3, 4])); // [ 4, 3, 2, 1 ]
 ```
 
 
-**Q. [3–5 years] Check whether two arrays have the same elements (any order).**
+##### 27. [3–5 years] Check whether two arrays have the same elements (any order)
 
 **ANS :**
 
@@ -439,7 +439,7 @@ console.log(sameElements([1, 2, 3, 3], [1, 2, 3, 4])); // false
 ```
 
 
-**Q. [3–5 years] Find the union of two arrays (unique values).**
+##### 28. [3–5 years] Find the union of two arrays (unique values)
 
 **ANS :**
 
@@ -451,7 +451,7 @@ console.log(union([1, 2, 3, 3], [3, 4, 6])); // [ 1, 2, 3, 4, 6 ]
 ```
 
 
-**Q. [3–5 years] Reverse an integer (keep the sign).**
+##### 29. [3–5 years] Reverse an integer (keep the sign)
 
 **ANS :**
 
@@ -467,7 +467,7 @@ console.log(reverseInt(1230), reverseInt(-56)); // 321 -65
 ```
 
 
-**Q. [3–5 years] Insert an element at a given position without splice().**
+##### 30. [3–5 years] Insert an element at a given position without splice()
 
 **ANS :**
 
@@ -485,7 +485,7 @@ console.log([10, 3, 26, 44].toSpliced(2, 0, 99)); // built-in way, same result
 ```
 
 
-**Q. [3–5 years] Delete an element at a given position without splice().**
+##### 31. [3–5 years] Delete an element at a given position without splice()
 
 **ANS :**
 
@@ -503,7 +503,7 @@ console.log([10, 3, 26, 44].toSpliced(1, 1)); // built-in way, same result
 ```
 
 
-**Q. [3–5 years] Merge two arrays, and merge two sorted arrays into one sorted array.**
+##### 32. [3–5 years] Merge two arrays, and merge two sorted arrays into one sorted array
 
 **ANS :**
 
@@ -523,7 +523,7 @@ console.log(mergeSorted([3, 7, 12], [4, 9, 25, 45])); // [3, 4, 7, 9, 12, 25, 45
 ```
 
 
-**Q. [3–5 years] Sort an array using bubble sort.**
+##### 33. [3–5 years] Sort an array using bubble sort
 
 **ANS :**
 
@@ -545,7 +545,7 @@ console.log(bubbleSort([1, 4, 68, 9, 4, 6, 2, 34])); // [1, 2, 4, 4, 6, 9, 34, 6
 ```
 
 
-**Q. [3–5 years] Add two arrays of different lengths element by element.**
+##### 34. [3–5 years] Add two arrays of different lengths element by element
 
 **ANS :**
 
@@ -558,7 +558,7 @@ console.log(addArrays([2, 3, 4, 5], [6, 3, 4])); // [ 8, 6, 8, 5 ]
 ```
 
 
-**Q. [3–5 years] Output: an arrow function used as an object method returns this.name.**
+##### 35. [3–5 years] Output: an arrow function used as an object method returns this.name
 
 **ANS :**
 
@@ -575,7 +575,7 @@ console.log(person.greetNormal()); // John
 ```
 
 
-**Q. [3–5 years] Find the maximum number of consecutive 1s (or 0s) in a binary array.**
+##### 36. [3–5 years] Find the maximum number of consecutive 1s (or 0s) in a binary array
 
 **ANS :**
 
@@ -595,7 +595,7 @@ console.log(maxConsecutive(bits), maxConsecutive(bits, 0)); // 4 2
 ```
 
 
-**Q. [3–5 years] Count how many times a substring appears in a string.**
+##### 37. [3–5 years] Count how many times a substring appears in a string
 
 **ANS :**
 
@@ -614,7 +614,7 @@ console.log(text.split('orange').length - 1);                      // 2 (short w
 ```
 
 
-**Q. [3–5 years] Check whether brackets are balanced.**
+##### 38. [3–5 years] Check whether brackets are balanced
 
 **ANS :**
 
@@ -633,7 +633,7 @@ console.log(isBalanced('{[()]}'), isBalanced('([)]'), isBalanced('((')); // true
 ```
 
 
-**Q. [3–5 years] Write polyfills for forEach, map, filter, reduce, every, some, find, findIndex, indexOf and includes. (For flat, see "Flatten a nested array without flat()".)**
+##### 39. [3–5 years] Write polyfills for forEach, map, filter, reduce, every, some, find, findIndex, indexOf and includes. (For flat, see "Flatten a nested array without flat()".)
 
 **ANS :**
 
@@ -703,7 +703,7 @@ console.log(nums.myIndexOf(3), [NaN].myIncludes(NaN)); // 2 true
 
 ## JavaScript — 🟡 OFTEN ASKED
 
-**Q. [5–6 years] Implement memoization for a single primitive argument.**
+##### 40. [5–6 years] Implement memoization for a single primitive argument
 
 **ANS :**
 
@@ -718,7 +718,7 @@ const square = memoize(x=>x*x); console.log(square(4),square(4)); // 16 16
 ```
 
 
-**Q. [5–6 years] Implement a simple LRU cache.**
+##### 41. [5–6 years] Implement a simple LRU cache
 
 **ANS :**
 
@@ -734,7 +734,7 @@ const cache = new LRU(2); cache.set('a',1); cache.set('b',2); cache.get('a'); ca
 ```
 
 
-**Q. [5–6 years] Implement a Promise-based sleep function.**
+##### 42. [5–6 years] Implement a Promise-based sleep function
 
 **ANS :**
 
@@ -746,7 +746,7 @@ sleep(100).then(()=>console.log('Done'));
 ```
 
 
-**Q. [5–6 years] Implement function currying for three arguments.**
+##### 43. [5–6 years] Implement function currying for three arguments
 
 **ANS :**
 
@@ -758,7 +758,7 @@ console.log(curry((a,b,c)=>a+b+c)(1)(2)(3)); // 6
 ```
 
 
-**Q. [5–6 years] Implement a deep clone for plain objects and arrays.**
+##### 44. [5–6 years] Implement a deep clone for plain objects and arrays
 
 **ANS :**
 
@@ -778,7 +778,7 @@ console.log(original.a,copy.a); // [1] [1,2]
 ```
 
 
-**Q. [5–6 years] Find continuous subarrays whose sum equals a given number.**
+##### 45. [5–6 years] Find continuous subarrays whose sum equals a given number
 
 **ANS :**
 
@@ -812,7 +812,7 @@ console.log(firstSubarray([1, 4, 20, 3, 10, 5], 33)); // [ 20, 3, 10 ]
 ```
 
 
-**Q. [5–6 years] Count distinct elements in every window of size k.**
+##### 46. [5–6 years] Count distinct elements in every window of size k
 
 **ANS :**
 
@@ -835,7 +835,7 @@ console.log(distinctInWindows([1, 2, 1, 3, 4, 2, 3], 4)); // [ 3, 4, 4, 3 ]
 ```
 
 
-**Q. [5–6 years] Find the rotation with the maximum Hamming distance.**
+##### 47. [5–6 years] Find the rotation with the maximum Hamming distance
 
 **ANS :**
 
@@ -857,7 +857,7 @@ console.log(maxHammingRotation([1, 4, 1]));    // 2
 ```
 
 
-**Q. [5–6 years] Check whether a string is a rotation of a palindrome.**
+##### 48. [5–6 years] Check whether a string is a rotation of a palindrome
 
 **ANS :**
 
@@ -876,7 +876,7 @@ console.log(isRotatedPalindrome('abcde')); // false
 ```
 
 
-**Q. [5–6 years] Check whether two strings are k-anagrams.**
+##### 49. [5–6 years] Check whether two strings are k-anagrams
 
 **ANS :**
 
@@ -899,7 +899,7 @@ console.log(areKAnagrams('geeks', 'eggkf', 1));     // false (2 changes)
 ```
 
 
-**Q. [5–6 years] Find all distinct palindromic substrings of a string.**
+##### 50. [5–6 years] Find all distinct palindromic substrings of a string
 
 **ANS :**
 
@@ -921,7 +921,7 @@ console.log(palindromicSubstrings('abaaa')); // [ 'a', 'b', 'aba', 'aa', 'aaa' ]
 ```
 
 
-**Q. [5–6 years] Check whether a string has a repeated subsequence (length 2 or more).**
+##### 51. [5–6 years] Check whether a string has a repeated subsequence (length 2 or more)
 
 **ANS :**
 
@@ -947,7 +947,7 @@ console.log(hasRepeatedSubsequence('ABCA'));    // false
 
 ## jQuery — 🟡 OFTEN ASKED (if on CV)
 
-**Q. [3–5 years] Select elements by ID, class and attribute.**
+##### 52. [3–5 years] Select elements by ID, class and attribute
 
 **ANS :**
 
@@ -965,7 +965,7 @@ console.log($('#user').text(), $('.item').length, $('input[name=email]').length)
 ```
 
 
-**Q. [3–5 years] Bind a click event to dynamically added buttons.**
+##### 53. [3–5 years] Bind a click event to dynamically added buttons
 
 **ANS :**
 
@@ -984,7 +984,7 @@ $('#add').on('click',()=>$('#list').append('<li>Item <button class="remove">Remo
 ```
 
 
-**Q. [3–5 years] Send an AJAX GET request and handle failure.**
+##### 54. [3–5 years] Send an AJAX GET request and handle failure
 
 **ANS :**
 
@@ -1002,7 +1002,7 @@ $('#load').on('click',()=>$.ajax({url:'https://jsonplaceholder.typicode.com/user
 ```
 
 
-**Q. [3–5 years] Prevent duplicate event handlers.**
+##### 55. [3–5 years] Prevent duplicate event handlers
 
 **ANS :**
 
@@ -1022,7 +1022,7 @@ bind(); bind();
 ```
 
 
-**Q. [3–5 years] Render untrusted data as text safely.**
+##### 56. [3–5 years] Render untrusted data as text safely
 
 **ANS :**
 
@@ -1041,7 +1041,7 @@ $('#result').text(apiResponse.name);
 ```
 
 
-**Q. [3–5 years] Serialize a form without reloading.**
+##### 57. [3–5 years] Serialize a form without reloading
 
 **ANS :**
 
@@ -1059,7 +1059,7 @@ $('#form').on('submit',function(e){ e.preventDefault(); console.log($(this).seri
 ```
 
 
-**Q. [3–5 years] Filter a list as the user types.**
+##### 58. [3–5 years] Filter a list as the user types
 
 **ANS :**
 
@@ -1077,7 +1077,7 @@ $('#search').on('input',function(){const term=$(this).val().toLowerCase(); $('li
 ```
 
 
-**Q. [3–5 years] Insert 1000 list items efficiently.**
+##### 59. [3–5 years] Insert 1000 list items efficiently
 
 **ANS :**
 
@@ -1099,7 +1099,7 @@ console.log($list.children().length);
 ```
 
 
-**Q. [5–6 years] Update many elements while the list is detached from the page.**
+##### 60. [5–6 years] Update many elements while the list is detached from the page
 
 **ANS :**
 
@@ -1122,7 +1122,7 @@ console.log($list.text());
 ```
 
 
-**Q. [3–5 years] Merge objects with $.extend() (shallow and deep).**
+##### 61. [3–5 years] Merge objects with $.extend() (shallow and deep)
 
 **ANS :**
 
@@ -1144,7 +1144,7 @@ console.log(deep.size);
 ```
 
 
-**Q. [3–5 years] Validate a form before submitting.**
+##### 62. [3–5 years] Validate a form before submitting
 
 **ANS :**
 
@@ -1168,7 +1168,7 @@ $('#form').on('submit',function(e){
 ```
 
 
-**Q. [3–5 years] Read and write HTML5 data attributes.**
+##### 63. [3–5 years] Read and write HTML5 data attributes
 
 **ANS :**
 
@@ -1189,7 +1189,7 @@ console.log($buy.data('price'), $buy.attr('data-price'));
 ```
 
 
-**Q. [3–5 years] Add, remove and toggle CSS classes.**
+##### 64. [3–5 years] Add, remove and toggle CSS classes
 
 **ANS :**
 
@@ -1210,7 +1210,7 @@ $('#toggle').on('click',()=>$('#msg').toggleClass('active'));
 ```
 
 
-**Q. [3–5 years] Animate an element without queuing animations on fast clicks.**
+##### 65. [3–5 years] Animate an element without queuing animations on fast clicks
 
 **ANS :**
 
@@ -1229,7 +1229,7 @@ $('#move').on('click',()=>$('#box').stop(true).animate({left:'+=100px',opacity:0
 ```
 
 
-**Q. [3–5 years] Keep `this` inside an event handler with $.proxy().**
+##### 66. [3–5 years] Keep `this` inside an event handler with $.proxy()
 
 **ANS :**
 
@@ -1248,7 +1248,7 @@ $('#btn').on('click',$.proxy(counter.inc,counter));
 ```
 
 
-**Q. [5–6 years] Make an element draggable with mouse events.**
+##### 67. [5–6 years] Make an element draggable with mouse events
 
 **ANS :**
 
@@ -1272,7 +1272,7 @@ $('#box').on('mousedown',function(e){
 ```
 
 
-**Q. [5–6 years] Create a basic jQuery plugin.**
+##### 68. [5–6 years] Create a basic jQuery plugin
 
 **ANS :**
 
@@ -1293,7 +1293,7 @@ $('.note').highlight('lightgreen').css('padding','4px');
 ```
 
 
-**Q. [5–6 years] Cache an AJAX response so repeat clicks don't send the request again.**
+##### 69. [5–6 years] Cache an AJAX response so repeat clicks don't send the request again
 
 **ANS :**
 
@@ -1321,7 +1321,7 @@ $('#load').on('click',()=>getUser(1).done(data=>$('#result').text(data.name)));
 
 ## ⚪ ADDITIONAL — Machine coding
 
-**Q. [5–6 years] Build a small in-memory task manager with add, complete and filter operations.**
+##### 70. [5–6 years] Build a small in-memory task manager with add, complete and filter operations
 
 **ANS :**
 

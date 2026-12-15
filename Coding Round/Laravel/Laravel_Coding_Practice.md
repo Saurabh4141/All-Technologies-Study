@@ -14,7 +14,7 @@ Target Laravel 12, PHP 8.2+. Start with `composer create-project laravel/laravel
 
 # 🔴 MUST KNOW — 3–5 years
 
-**Q. Create a GET API with route and query parameters.**
+##### 1. Create a GET API with route and query parameters
 
 **ANS :**
 
@@ -29,7 +29,7 @@ Route::get('/users/{id}', function(Request $request, int $id) {
 
 routes/api.php. GET /api/users/42?search=phone → {"id":42,"search":"phone"}.
 
-**Q. Create a POST API with validation.**
+##### 2. Create a POST API with validation
 
 **ANS :**
 
@@ -45,7 +45,7 @@ Route::post('/users', function(Request $request) {
 
 POST /api/users with name and email. Invalid input returns 422 with Accept: application/json. Demo does not persist data.
 
-**Q. Fetch a user by ID using Eloquent.**
+##### 3. Fetch a user by ID using Eloquent
 
 **ANS :**
 
@@ -58,7 +58,7 @@ Route::get('/users/{id}', fn(int $id) => User::findOrFail($id)->only(['id','name
 
 GET /api/users/1. Returns 404 if absent.
 
-**Q. Create a user with password hashing.**
+##### 4. Create a user with password hashing
 
 **ANS :**
 
@@ -76,7 +76,7 @@ Route::post('/users', function(Request $r) {
 
 POST /api/users with name, email and password. Default users migration and User model with the hashed password cast required.
 
-**Q. Update a user using PATCH.**
+##### 5. Update a user using PATCH
 
 **ANS :**
 
@@ -92,7 +92,7 @@ Route::patch('/me', function(Request $r) {
 
 PATCH /api/me with bearer token and {"name":"New Name"}. Requires Sanctum setup below.
 
-**Q. Delete the authenticated user.**
+##### 6. Delete the authenticated user
 
 **ANS :**
 
@@ -105,7 +105,7 @@ Route::delete('/me', function(Request $r) { $r->user()->delete(); return respons
 
 DELETE /api/me with bearer token. Returns 204. Production should consider reauthentication and token cleanup.
 
-**Q. Implement pagination.**
+##### 7. Implement pagination
 
 **ANS :**
 
@@ -118,7 +118,7 @@ Route::get('/users', fn()=>User::select('id','name')->orderBy('id')->paginate(10
 
 GET /api/users?page=2. Returns data and pagination metadata. Demo exposes names; restrict access as appropriate.
 
-**Q. Implement searching and safe sorting.**
+##### 8. Implement searching and safe sorting
 
 **ANS :**
 
@@ -135,7 +135,7 @@ Route::get('/users', function(Request $r) {
 
 GET /api/users?search=Sam&sort=name&direction=asc. Sort columns are allowlisted.
 
-**Q. Create custom middleware to validate an API key.**
+##### 9. Create custom middleware to validate an API key
 
 **ANS :**
 
@@ -156,7 +156,7 @@ class CheckApiKey {
 
 Save as app/Http/Middleware/CheckApiKey.php. In config/services.php add `'demo' => ['key' => env('DEMO_API_KEY')]` to the returned array. Set DEMO_API_KEY in .env. In routes/api.php: `Route::get('/private', fn()=>['ok'=>true])->middleware(\App\Http\Middleware\CheckApiKey::class);` with Route facade import. Test with X-API-Key header.
 
-**Q. Create a login API that issues a Sanctum token.**
+##### 10. Create a login API that issues a Sanctum token
 
 **ANS :**
 
@@ -176,7 +176,7 @@ Route::post('/login', function(Request $r) {
 
 POST /api/login with existing user credentials. Requires Sanctum and HasApiTokens trait. Sanctum tokens are not JWTs.
 
-**Q. Create a protected API route.**
+##### 11. Create a protected API route
 
 **ANS :**
 
@@ -189,7 +189,7 @@ Route::get('/me',fn(Request $r)=>$r->user()->only(['id','name','email']))->middl
 
 GET /api/me with Authorization: Bearer TOKEN. Without token: 401.
 
-**Q. Implement logout by revoking the current token.**
+##### 12. Implement logout by revoking the current token
 
 **ANS :**
 
@@ -202,7 +202,7 @@ Route::post('/logout',function(Request $r){ $r->user()->currentAccessToken()->de
 
 POST /api/logout with a personal access bearer token; not intended for cookie-based SPA sessions.
 
-**Q. Implement rate limiting for an API.**
+##### 13. Implement rate limiting for an API
 
 **ANS :**
 
@@ -214,7 +214,7 @@ Route::get('/ping',fn()=>['ok'=>true])->middleware('throttle:5,1');
 
 GET /api/ping repeatedly. More than five requests per minute for the same throttle key returns 429.
 
-**Q. Prevent SQL injection with parameter binding.**
+##### 14. Prevent SQL injection with parameter binding
 
 **ANS :**
 
@@ -235,7 +235,7 @@ GET /api/lookup?id=1. The query builder automatically binds the ID; no raw SQL i
 
 # 🟡 OFTEN ASKED — 5–6 years
 
-**Q. Cache an API response and invalidate it on update.**
+##### 15. Cache an API response and invalidate it on update
 
 **ANS :**
 
@@ -251,7 +251,7 @@ Route::patch('/me',function(Request $r){$d=$r->validate(['name'=>'required|strin
 
 GET then PATCH /api/me. Basic cache-aside example; concurrent reads can require stronger invalidation coordination.
 
-**Q. Prevent overselling with an atomic stock update.**
+##### 16. Prevent overselling with an atomic stock update
 
 **ANS :**
 
@@ -267,7 +267,7 @@ Route::post('/products/{id}/buy',function(int $id){
 
 Create products table with integer id and nonnegative integer stock; insert id=1, stock=1. Two requests: one succeeds, one returns 409. This only reserves stock, not payment.
 
-**Q. Call an external API with timeout and retry.**
+##### 17. Call an external API with timeout and retry
 
 **ANS :**
 
@@ -283,7 +283,7 @@ Route::get('/external',function(){
 
 GET /api/external. Requires internet access. GET is safe to retry; avoid blindly retrying non-idempotent writes.
 
-**Q. Upload a validated file to private storage.**
+##### 18. Upload a validated file to private storage
 
 **ANS :**
 
@@ -299,7 +299,7 @@ Route::post('/upload',function(Request $r){
 
 POST multipart/form-data with file and bearer token. PDF up to 2 MB. Production may require malware scanning.
 
-**Q. Write a feature test for validation.**
+##### 19. Write a feature test for validation
 
 **ANS :**
 
@@ -319,7 +319,7 @@ class ValidationTest extends TestCase {
 
 Save as tests/Feature/ValidationTest.php. Run `php artisan test --filter=ValidationTest`.
 
-**Q. Create a queued background job.**
+##### 20. Create a queued background job
 
 **ANS :**
 
@@ -343,7 +343,7 @@ Save as app/Jobs/ProcessReport.php. Set QUEUE_CONNECTION=database, migrate defau
 
 # ⚪ RARE / ADDITIONAL — 5–6 years
 
-**Q. Implement a small task CRUD API (machine coding).**
+##### 21. Implement a small task CRUD API (machine coding)
 
 **ANS :**
 

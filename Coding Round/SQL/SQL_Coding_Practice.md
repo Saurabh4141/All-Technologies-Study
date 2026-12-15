@@ -24,7 +24,7 @@ products(id, name, stock)
 order_items(order_id, product_id, quantity, unit_price)
 ```
 
-**Q. Find the second-highest salary. (Write it in 2 ways.)** — the most asked SQL question
+##### 1. Find the second-highest salary. (Write it in 2 ways.) — the most asked SQL question
 
 **ANS :**
 
@@ -44,7 +44,7 @@ SELECT DISTINCT salary FROM (
 ```
 For the Nth highest salary, change `2` to N.
 
-**Q. Find the top 3 salaries in each department.**
+##### 2. Find the top 3 salaries in each department
 
 **ANS :**
 
@@ -80,7 +80,7 @@ WHERE rnk <= 3;
 ```
 `PARTITION BY dept_id` = start the ranking again for every department.
 
-**Q. Show all employees with their department name. Include employees who have no department.**
+##### 3. Show all employees with their department name. Include employees who have no department
 
 **ANS :**
 
@@ -89,7 +89,7 @@ SELECT e.name, d.name AS dept
 FROM employees e LEFT JOIN departments d ON d.id = e.dept_id;
 ```
 
-**Q. Find customers who never placed an order. (Know 3 ways.)**
+##### 4. Find customers who never placed an order. (Know 3 ways.)
 
 **ANS :**
 
@@ -107,7 +107,7 @@ WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
 SELECT * FROM customers WHERE id NOT IN (SELECT customer_id FROM orders);
 ```
 
-**Q. Find employees who earn more than their manager.**
+##### 5. Find employees who earn more than their manager
 
 **ANS :**
 
@@ -118,7 +118,7 @@ WHERE e.salary > m.salary;
 ```
 This is a **self join**: the same table joined with itself.
 
-**Q. Show employee count and average salary per department. Only departments with more than 5 people.**
+##### 6. Show employee count and average salary per department. Only departments with more than 5 people
 
 **ANS :**
 
@@ -127,7 +127,7 @@ SELECT dept_id, COUNT(*) AS cnt, ROUND(AVG(salary), 2) AS avg_sal
 FROM employees GROUP BY dept_id HAVING COUNT(*) > 5;
 ```
 
-**Q. Find duplicate emails. Then delete the duplicates, keeping the row with the lowest id.**
+##### 7. Find duplicate emails. Then delete the duplicates, keeping the row with the lowest id
 
 **ANS :**
 
@@ -154,7 +154,7 @@ Delete FROM customers where Id NOT in
 );
 ```
 
-**Q. Find employees who earn more than their department's average.**
+##### 8. Find employees who earn more than their department's average
 
 **ANS :**
 
@@ -177,7 +177,7 @@ SELECT * FROM (
 ) t WHERE salary > dept_avg;
 ```
 
-**Q. Find employees earning more than the company's average salary.**
+##### 9. Find employees earning more than the company's average salary
 
 **ANS :**
 
@@ -187,7 +187,7 @@ WHERE salary > (SELECT AVG(salary) FROM employees);
 ```
 The subquery runs once and gives one number: the average salary of the whole company. `AVG` ignores NULL salaries.
 
-**Q. Find the highest-paid employee in each department.**
+##### 10. Find the highest-paid employee in each department
 
 **ANS :**
 
@@ -200,7 +200,7 @@ SELECT * FROM (
 ```
 `DENSE_RANK` returns every employee who ties for the top salary. Use `ROW_NUMBER` if you need exactly one employee per department.
 
-**Q. Find employees having the same salary.**
+##### 11. Find employees having the same salary
 
 **ANS :**
 
@@ -216,7 +216,7 @@ ORDER BY salary;
 ```
 The subquery finds salaries that appear more than once. The outer query returns the employees with those salaries.
 
-**Q. Find employees who joined in the last 30 days.**
+##### 12. Find employees who joined in the last 30 days
 
 **ANS :**
 
@@ -231,7 +231,7 @@ WHERE hire_date >= CURDATE() - INTERVAL 30 DAY;
 ```
 Keep `hire_date` alone on the left side, without a function around it, so an index on `hire_date` can be used.
 
-**Q. Find customers who placed more than 3 orders in the last month.**
+##### 13. Find customers who placed more than 3 orders in the last month
 
 **ANS :** "Last month" here means the previous calendar month.
 
@@ -258,7 +258,7 @@ HAVING COUNT(*) > 3;
 
 ## <span style="color:#2563eb">**Transactions in code**</span>
 
-**Q. How do you run a transaction in Node.js using pg?**
+##### 14. How do you run a transaction in Node.js using pg?
 
 **ANS :** Get one client from the pool and use that same client for every statement in the transaction.
 
@@ -283,7 +283,7 @@ try {
 
 ## <span style="color:#2563eb">**More coding queries**</span>
 
-**Q. Show a running total of order amounts by date.**
+##### 15. Show a running total of order amounts by date
 
 **ANS :**
 
@@ -293,7 +293,7 @@ SELECT created_at, amount,
 FROM orders;
 ```
 
-**Q. Show monthly revenue and the change from the previous month.**
+##### 16. Show monthly revenue and the change from the previous month
 
 **ANS :**
 
@@ -319,7 +319,7 @@ FROM m ORDER BY month;
 In MySQL, `change` is a reserved word, so it needs backticks.
 `LAG` = the value from the previous row.
 
-**Q. Find each customer's first order.**
+##### 17. Find each customer's first order
 
 **ANS :**
 
@@ -331,7 +331,7 @@ SELECT * FROM (
 -- PostgreSQL shortcut: SELECT DISTINCT ON (customer_id) * FROM orders ORDER BY customer_id, created_at, id;
 ```
 
-**Q. Show order count per status as separate columns (pivot).**
+##### 18. Show order count per status as separate columns (pivot)
 
 **ANS :**
 
@@ -342,7 +342,7 @@ SELECT customer_id,
 FROM orders GROUP BY customer_id;
 ```
 
-**Q. Find departments that have no employees.**
+##### 19. Find departments that have no employees
 
 **ANS :**
 
@@ -351,7 +351,7 @@ SELECT d.* FROM departments d
 WHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.id);
 ```
 
-**Q. A column has only two values, A and B. Swap them in one query.**
+##### 20. A column has only two values, A and B. Swap them in one query
 
 **ANS :**
 
@@ -359,7 +359,7 @@ WHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.id);
 UPDATE t SET col = CASE WHEN col = 'A' THEN 'B' ELSE 'A' END;
 ```
 
-**Q. Calculate each product's percentage contribution to total sales.**
+##### 21. Calculate each product's percentage contribution to total sales
 
 **ANS :**
 
@@ -375,7 +375,7 @@ ORDER BY sales DESC;
 ```
 `SUM(...) OVER ()` adds up the sales of all products, which gives the total. `100.0` avoids integer division. Works in PostgreSQL and MySQL 8.
 
-**Q. Find missing IDs in a sequence.**
+##### 22. Find missing IDs in a sequence
 
 **ANS :**
 
@@ -396,7 +396,7 @@ WHERE o.id IS NULL;
 ```
 `LEAD(id)` = the ID in the next row. If the next ID is more than 1 higher, the IDs in between are missing.
 
-**Q. Find the complete employee-manager hierarchy using a recursive CTE.**
+##### 23. Find the complete employee-manager hierarchy using a recursive CTE
 
 **ANS :**
 
@@ -418,7 +418,7 @@ SELECT * FROM tree ORDER BY level, id;
 ```
 The first part runs once. The second part keeps running until no new rows are found. Same syntax in PostgreSQL and MySQL 8.
 
-**Q. Find the top 3 best-selling products every month.**
+##### 24. Find the top 3 best-selling products every month
 
 **ANS :**
 
@@ -441,7 +441,7 @@ ORDER BY month, rnk;
 ```
 In MySQL 8, replace `date_trunc('month', o.created_at)` with `DATE_FORMAT(o.created_at, '%Y-%m-01')`. `PARTITION BY month` = start the ranking again for every month.
 
-**Q. Find customers who ordered last month but not this month.**
+##### 25. Find customers who ordered last month but not this month
 
 **ANS :**
 
@@ -459,7 +459,7 @@ WHERE o.created_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month'
 ```
 In MySQL, use `DATE_FORMAT(CURDATE(), '%Y-%m-01')` for the start of this month and `DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01')` for the start of last month.
 
-**Q. Extract the domain name from an email address.**
+##### 26. Extract the domain name from an email address
 
 **ANS :**
 
@@ -484,7 +484,7 @@ users(id, name, email, phone)
 
 ### CTE (Common Table Expression)
 
-**Q. Find employees who earn more than the company's average salary using a CTE.**
+##### 27. Find employees who earn more than the company's average salary using a CTE
 
 **ANS :**
 
@@ -499,7 +499,7 @@ WHERE e.salary > a.avg_salary;
 ```
 The CTE `avg_sal` gives one row with the company average. `CROSS JOIN` attaches that one value to every employee.
 
-**Q. Find employees who earn more than their department's average salary using a CTE.**
+##### 28. Find employees who earn more than their department's average salary using a CTE
 
 **ANS :**
 
@@ -516,7 +516,7 @@ WHERE e.salary > d.avg_salary;
 ```
 The CTE gives one average per department. The join matches each employee with their own department's average.
 
-**Q. Find the top 3 highest-paid employees in each department using a CTE and a window function.**
+##### 29. Find the top 3 highest-paid employees in each department using a CTE and a window function
 
 **ANS :**
 
@@ -535,7 +535,7 @@ ORDER BY dept_id, rnk;
 
 ### Recursive CTE
 
-**Q. Generate numbers from 1 to 100 using a recursive CTE.**
+##### 30. Generate numbers from 1 to 100 using a recursive CTE
 
 **ANS :**
 
@@ -550,7 +550,7 @@ SELECT n FROM nums;
 ```
 Without the `WHERE n < 100` stop condition, the query would never end.
 
-**Q. Find all employees who directly or indirectly report to manager ID 1.**
+##### 31. Find all employees who directly or indirectly report to manager ID 1
 
 **ANS :**
 
@@ -574,7 +574,7 @@ The first part finds direct reports. The second part keeps going down one level 
 
 ### SUBSTRING()
 
-**Q. Extract the first three characters of every user's name.**
+##### 32. Extract the first three characters of every user's name
 
 **ANS :**
 
@@ -583,7 +583,7 @@ SELECT name, SUBSTRING(name, 1, 3) AS first_three FROM users;
 ```
 `SUBSTRING(text, start, length)`. Positions start at 1, not 0.
 
-**Q. Extract the last four digits of every user's phone number.**
+##### 33. Extract the last four digits of every user's phone number
 
 **ANS :**
 
@@ -592,7 +592,7 @@ SELECT phone, SUBSTRING(phone, CHAR_LENGTH(phone) - 3) AS last_four FROM users;
 ```
 With no length given, `SUBSTRING` returns everything from the start position to the end. Works in PostgreSQL and MySQL.
 
-**Q. Extract the username from every user's email address.** (saurabh@gmail.com → saurabh)
+##### 34. Extract the username from every user's email address (saurabh@gmail.com → saurabh)
 
 **ANS :**
 
@@ -603,7 +603,7 @@ SELECT email, SUBSTRING(email, 1, POSITION('@' IN email) - 1) AS username FROM u
 
 ### REPLACE()
 
-**Q. Replace gmail.com with outlook.com in email addresses.**
+##### 35. Replace gmail.com with outlook.com in email addresses
 
 **ANS :**
 
@@ -618,7 +618,7 @@ WHERE email LIKE '%@gmail.com';
 ```
 `REPLACE(text, find, replace_with)` replaces every match. The `WHERE` makes sure only Gmail rows are updated.
 
-**Q. Remove all hyphens from phone numbers.** (987-654-3210 → 9876543210)
+##### 36. Remove all hyphens from phone numbers (987-654-3210 → 9876543210)
 
 **ANS :**
 
@@ -627,7 +627,7 @@ SELECT phone, REPLACE(phone, '-', '') AS clean_phone FROM users;
 ```
 Replacing with an empty string `''` removes the character.
 
-**Q. Replace all spaces in usernames with underscores.** (Saurabh Gaikwad → Saurabh_Gaikwad)
+##### 37. Replace all spaces in usernames with underscores (Saurabh Gaikwad → Saurabh_Gaikwad)
 
 **ANS :**
 
@@ -637,7 +637,7 @@ SELECT name, REPLACE(name, ' ', '_') AS username FROM users;
 
 ### CHAR_LENGTH()
 
-**Q. Find users whose names contain more than 10 characters.**
+##### 38. Find users whose names contain more than 10 characters
 
 **ANS :**
 
@@ -646,7 +646,7 @@ SELECT * FROM users WHERE CHAR_LENGTH(name) > 10;
 ```
 `CHAR_LENGTH` counts characters. In MySQL, `LENGTH` counts bytes, so it gives a bigger number for characters like `é` or Hindi text.
 
-**Q. Find users whose phone numbers do not contain exactly 10 characters.**
+##### 39. Find users whose phone numbers do not contain exactly 10 characters
 
 **ANS :**
 
@@ -655,7 +655,7 @@ SELECT * FROM users WHERE CHAR_LENGTH(phone) <> 10;
 ```
 Rows where `phone` is NULL are not returned. Add `OR phone IS NULL` if you want them too.
 
-**Q. Find the user or users having the longest name.**
+##### 40. Find the user or users having the longest name
 
 **ANS :**
 
@@ -669,7 +669,7 @@ Comparing with the maximum returns every user who ties for the longest name. `OR
 
 ## <span style="color:#2563eb">**MySQL — triggers, procedures and junction tables**</span>
 
-**Q. Write a trigger in MySQL.**
+##### 41. Write a trigger in MySQL
 
 **ANS :**
 
@@ -681,7 +681,7 @@ VALUES (OLD.id, OLD.status, NEW.status, NOW());
 ```
 `OLD` = the row before the change. `NEW` = the row after.
 
-**Q. Write a stored procedure in MySQL.**
+##### 42. Write a stored procedure in MySQL
 
 **ANS :**
 
@@ -697,7 +697,7 @@ CALL get_orders(5);
 ```
 `DELIMITER //` is needed so MySQL doesn't stop at the `;` inside the procedure.
 
-**Q. Create a many-to-many table in MySQL.**
+##### 43. Create a many-to-many table in MySQL
 
 **ANS :**
 

@@ -14,11 +14,11 @@ Use PHP 8.2+. Save each example as practice.php and run `php practice.php`. Each
 
 # 🔴 MUST KNOW — 3–5 years
 
-**Q. Reverse a string.**
+##### 1. Reverse a string
 
 **ANS :**
 
-**Way 1: Without built-in solution functions**
+###### Way 1: Without built-in solution functions
 
 ```php
 <?php
@@ -28,7 +28,7 @@ for ($i = strlen($s) - 1; $i >= 0; $i--) $result .= $s[$i];
 echo $result;
 ```
 
-**Way 2: Using built-in functions**
+###### Way 2: Using built-in functions
 
 ```php
 <?php
@@ -37,11 +37,11 @@ echo strrev('hello');
 
 Output: `olleh` (ASCII input).
 
-**Q. Check whether a string is a palindrome.**
+##### 2. Check whether a string is a palindrome
 
 **ANS :**
 
-**Way 1: Without built-in solution functions**
+###### Way 1: Without built-in solution functions
 
 ```php
 <?php
@@ -53,7 +53,7 @@ for ($i = 0, $j = strlen($s)-1; $i < $j; $i++, $j--) {
 echo $ok ? 'Yes' : 'No';
 ```
 
-**Way 2: Using built-in functions**
+###### Way 2: Using built-in functions
 
 ```php
 <?php
@@ -63,11 +63,11 @@ echo $s === strrev($s) ? 'Yes' : 'No';
 
 Output: `Yes`.
 
-**Q. Count character frequencies.**
+##### 3. Count character frequencies
 
 **ANS :**
 
-**Way 1: Without built-in solution functions**
+###### Way 1: Without built-in solution functions
 
 ```php
 <?php
@@ -80,7 +80,7 @@ for ($i = 0, $n = strlen($s); $i < $n; $i++) {
 print_r($counts);
 ```
 
-**Way 2: Using built-in functions**
+###### Way 2: Using built-in functions
 
 ```php
 <?php
@@ -90,11 +90,11 @@ print_r(array_count_values(str_split($s)));
 
 Output: b=1, a=3, n=2.
 
-**Q. Find the first non-repeating character.**
+##### 4. Find the first non-repeating character
 
 **ANS :**
 
-**Way 1: Without built-in solution functions**
+###### Way 1: Without built-in solution functions
 
 ```php
 <?php
@@ -109,7 +109,7 @@ foreach ($counts as $c => $count) {
 }
 ```
 
-**Way 2: Using built-in functions**
+###### Way 2: Using built-in functions
 
 ```php
 <?php
@@ -121,11 +121,11 @@ foreach ($counts as $char => $count) {
 
 Output: `w`.
 
-**Q. Remove duplicates from an array.**
+##### 5. Remove duplicates from an array
 
 **ANS :**
 
-**Way 1: Without built-in solution functions**
+###### Way 1: Without built-in solution functions
 
 ```php
 <?php
@@ -137,7 +137,7 @@ foreach ($a as $v) {
 print_r($result);
 ```
 
-**Way 2: Using built-in functions**
+###### Way 2: Using built-in functions
 
 ```php
 <?php
@@ -147,11 +147,11 @@ print_r(array_values(array_unique($a)));
 
 Output: [1,2,3]. Both examples assume integer input.
 
-**Q. Find the second largest distinct number.**
+##### 6. Find the second largest distinct number
 
 **ANS :**
 
-**Way 1: Without built-in solution functions**
+###### Way 1: Without built-in solution functions
 
 ```php
 <?php
@@ -164,7 +164,7 @@ foreach ($a as $v) {
 echo $second ?? 'Not found';
 ```
 
-**Way 2: Using built-in functions**
+###### Way 2: Using built-in functions
 
 ```php
 <?php
@@ -175,7 +175,7 @@ echo $a[1] ?? 'Not found';
 
 Output: 7.
 
-**Q. Find two numbers that sum to a target.**
+##### 7. Find two numbers that sum to a target
 
 **ANS :**
 
@@ -194,7 +194,7 @@ print_r(twoSum([2,7,11,15],9));
 
 Output: indices [0,1].
 
-**Q. Group employees by department.**
+##### 8. Group employees by department
 
 **ANS :**
 
@@ -208,11 +208,11 @@ print_r($groups);
 
 Output: IT => [A,C], HR => [B].
 
-**Q. Sort employees by salary descending.**
+##### 9. Sort employees by salary descending
 
 **ANS :**
 
-**Way 1: Without built-in solution functions**
+###### Way 1: Without built-in solution functions
 
 ```php
 <?php
@@ -227,7 +227,7 @@ for ($i = 1, $n = count($a); $i < $n; $i++) {
 print_r($a);
 ```
 
-**Way 2: Using built-in functions**
+###### Way 2: Using built-in functions
 
 ```php
 <?php
@@ -238,11 +238,11 @@ print_r($a);
 
 Output: B before A. Prefer usort() for general use; manual insertion sort is for interview practice.
 
-**Q. Find missing number from 1 to N.**
+##### 10. Find missing number from 1 to N
 
 **ANS :**
 
-**Way 1: Without built-in solution functions**
+###### Way 1: Without built-in solution functions
 
 ```php
 <?php
@@ -252,7 +252,7 @@ foreach ($a as $v) $sum += $v;
 echo ($n * ($n+1) / 2) - $sum;
 ```
 
-**Way 2: Using built-in functions**
+###### Way 2: Using built-in functions
 
 ```php
 <?php
@@ -262,11 +262,11 @@ echo intdiv($n*($n+1),2) - array_sum($a);
 
 Output: 3. Assumes exactly one missing number and no duplicates.
 
-**Q. Check if two strings are anagrams.**
+##### 11. Check if two strings are anagrams
 
 **ANS :**
 
-**Way 1: Without built-in solution functions**
+###### Way 1: Without built-in solution functions
 
 ```php
 <?php
@@ -279,7 +279,7 @@ foreach ($counts as $count) if ($count !== 0) { $ok = false; break; }
 var_export($ok);
 ```
 
-**Way 2: Using built-in functions**
+###### Way 2: Using built-in functions
 
 ```php
 <?php
@@ -290,11 +290,11 @@ var_export($a === $b);
 
 Output: true (ASCII). Way 1 assumes lowercase input; Way 2 normalizes case.
 
-**Q. Flatten a nested array.**
+##### 12. Flatten a nested array
 
 **ANS :**
 
-**Way 1: Without built-in solution functions**
+###### Way 1: Without built-in solution functions
 
 ```php
 <?php
@@ -309,7 +309,7 @@ function flatten(array $a): array {
 print_r(flatten([1,[2,[3]],4]));
 ```
 
-**Way 2: Using built-in functions**
+###### Way 2: Using built-in functions
 
 ```php
 <?php
@@ -322,7 +322,7 @@ print_r($out);
 
 Output: [1,2,3,4].
 
-**Q. Hash and verify a password.**
+##### 13. Hash and verify a password
 
 **ANS :**
 
@@ -334,7 +334,7 @@ var_export(password_verify('ExamplePassword123!', $hash));
 
 Output: true.
 
-**Q. Implement an interface and inject its implementation.**
+##### 14. Implement an interface and inject its implementation
 
 **ANS :**
 
@@ -351,7 +351,7 @@ class Service {
 
 Output: Done. The notifier is a demo, not actual email delivery.
 
-**Q. Handle invalid JSON using exceptions.**
+##### 15. Handle invalid JSON using exceptions
 
 **ANS :**
 
@@ -363,128 +363,363 @@ catch (JsonException $e) { echo 'Invalid JSON'; }
 
 Output: Invalid JSON.
 
-**Q. Create a counter using a closure, and an arrow function that captures a variable.**
+---
+
+# 🟡 OFTEN ASKED — Pattern printing (3–5 years; revision for 5–6 years)
+
+Practise each in 5–10 minutes. Manual solutions use loops and basic helpers only. Alphabet examples assume 1–26 rows.
+
+##### 16. Print a square star pattern
 
 **ANS :**
 
+###### Way 1: Without built-in solution functions
+
 ```php
 <?php
-function makeCounter(): Closure {
-    $count = 0;
-    return function () use (&$count): int { return ++$count; };
+$n = 5;
+for ($i = 1; $i <= $n; $i++) {
+    for ($j = 1; $j <= $n; $j++) echo "*";
+    echo PHP_EOL;
 }
-$counter = makeCounter();
-echo $counter(), $counter(), $counter(), PHP_EOL;
-
-$rate = 0.1;
-$withTax = fn(float $price): float => $price + $price * $rate;
-echo $withTax(100);
 ```
 
-Output: 123, then 110. `use (&$count)` captures by reference; an arrow function (`fn`) captures outer variables by value automatically.
+###### Way 2: Using built-in functions
 
-**Q. Share a method between two unrelated classes using a trait.**
+```php
+<?php
+$n = 5;
+for ($i = 1; $i <= $n; $i++) echo str_repeat("*", $n) . PHP_EOL;
+```
+
+**Output:**
+
+```text
+*****
+*****
+*****
+*****
+*****
+```
+
+##### 17. Print a right-angled star triangle
 
 **ANS :**
 
+###### Way 1: Without built-in solution functions
+
 ```php
 <?php
-trait Loggable {
-    public function log(string $message): void { echo static::class . ": $message" . PHP_EOL; }
+$n = 5;
+for ($i = 1; $i <= $n; $i++) {
+    for ($j = 1; $j <= $i; $j++) echo "*";
+    echo PHP_EOL;
 }
-class User { use Loggable; }
-class Order { use Loggable; }
-(new User())->log('created');
-(new Order())->log('paid');
 ```
 
-Output: User: created, then Order: paid. A trait is code copied into each class that uses it.
+###### Way 2: Using built-in functions
 
-**Q. Use magic methods: __set, __get, __isset, __call and __toString.**
+```php
+<?php
+$n = 5;
+for ($i = 1; $i <= $n; $i++) echo str_repeat("*", $i) . PHP_EOL;
+```
+
+**Output:**
+
+```text
+*
+**
+***
+****
+*****
+```
+
+##### 18. Print an inverted star triangle
 
 **ANS :**
 
+###### Way 1: Without built-in solution functions
+
 ```php
 <?php
-class Product {
-    private array $data = [];
-    public function __construct(private string $name) {}
-    public function __set(string $key, mixed $value): void { $this->data[$key] = $value; }
-    public function __get(string $key): mixed { return $this->data[$key] ?? null; }
-    public function __isset(string $key): bool { return isset($this->data[$key]); }
-    public function __call(string $method, array $args): string { return "$method(" . implode(', ', $args) . ") is not defined"; }
-    public function __toString(): string { return "Product: {$this->name}"; }
+$n = 5;
+for ($i = $n; $i >= 1; $i--) {
+    for ($j = 1; $j <= $i; $j++) echo "*";
+    echo PHP_EOL;
 }
-$p = new Product('Pen');
-$p->price = 10;                          // __set
-echo $p->price, PHP_EOL;                 // __get
-var_export(isset($p->price)); echo PHP_EOL;  // __isset
-echo $p->discount(5), PHP_EOL;           // __call
-echo $p;                                 // __toString
 ```
 
-Output: 10, true, discount(5) is not defined, Product: Pen.
+###### Way 2: Using built-in functions
 
-**Q. Use two classes with the same name from different namespaces.**
+```php
+<?php
+$n = 5;
+for ($i = $n; $i >= 1; $i--) echo str_repeat("*", $i) . PHP_EOL;
+```
+
+**Output:**
+
+```text
+*****
+****
+***
+**
+*
+```
+
+##### 19. Print a right-aligned star triangle
 
 **ANS :**
 
+###### Way 1: Without built-in solution functions
+
 ```php
 <?php
-namespace App\Models {
-    class User { public function who(): string { return __CLASS__; } }
-}
-namespace Admin\Models {
-    class User { public function who(): string { return __CLASS__; } }
-}
-namespace {
-    use App\Models\User;
-    use Admin\Models\User as AdminUser;
-    echo (new User())->who(), PHP_EOL;
-    echo (new AdminUser())->who();
+$n = 5;
+for ($i = 1; $i <= $n; $i++) {
+    for ($j = 1; $j <= $n - $i; $j++) echo " ";
+    for ($j = 1; $j <= $i; $j++) echo "*";
+    echo PHP_EOL;
 }
 ```
 
-Output: App\Models\User, then Admin\Models\User. `use ... as` gives one of them an alias.
+###### Way 2: Using built-in functions
 
-**Q. Escape user input before printing it in HTML (prevent XSS).**
+```php
+<?php
+$n = 5;
+for ($i = 1; $i <= $n; $i++) echo str_repeat(" ", $n - $i) . str_repeat("*", $i) . PHP_EOL;
+```
+
+**Output:**
+
+```text
+    *
+   **
+  ***
+ ****
+*****
+```
+
+##### 20. Print a centered star pyramid
 
 **ANS :**
 
+###### Way 1: Without built-in solution functions
+
 ```php
 <?php
-$name = '<script>alert("hi")</script>';
-echo htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+$n = 5;
+for ($i = 1; $i <= $n; $i++) {
+    for ($j = 1; $j <= $n - $i; $j++) echo " ";
+    for ($j = 1; $j <= 2 * $i - 1; $j++) echo "*";
+    echo PHP_EOL;
+}
 ```
 
-Output: `&lt;script&gt;alert(&quot;hi&quot;)&lt;/script&gt;` (the browser shows it as text and does not run it).
+###### Way 2: Using built-in functions
 
-**Q. Decode and encode JSON while avoiding common pitfalls.**
+```php
+<?php
+$n = 5;
+for ($i = 1; $i <= $n; $i++) echo str_repeat(" ", $n - $i) . str_repeat("*", 2 * $i - 1) . PHP_EOL;
+```
+
+**Output:**
+
+```text
+    *
+   ***
+  *****
+ *******
+*********
+```
+
+##### 21. Print a diamond star pattern
 
 **ANS :**
 
+###### Way 1: Without built-in solution functions
+
 ```php
 <?php
-$json = '{"name":"Amit","tags":[]}';
-$obj = json_decode($json);         // stdClass object
-$arr = json_decode($json, true);   // associative array
-echo $obj->name, ' ', $arr['name'], PHP_EOL;
-
-var_dump(json_decode('{bad}'));    // NULL, no exception by default
-echo json_last_error_msg(), PHP_EOL;
-
-$data = ['city' => 'पुणे', 'url' => 'a/b'];
-echo json_encode($data), PHP_EOL;
-echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+$n = 5;
+for ($r = 1; $r <= 2 * $n - 1; $r++) {
+    $i = $r <= $n ? $r : 2 * $n - $r;
+    for ($j = 1; $j <= $n - $i; $j++) echo " ";
+    for ($j = 1; $j <= 2 * $i - 1; $j++) echo "*";
+    echo PHP_EOL;
+}
 ```
 
-Output: Amit Amit, NULL, Syntax error, then escaped vs readable JSON. Pass `true` for arrays, check errors (or use JSON_THROW_ON_ERROR), and use flags to keep Unicode and slashes readable.
+###### Way 2: Using built-in functions
+
+```php
+<?php
+$n = 5;
+for ($r = 1; $r <= 2 * $n - 1; $r++) {
+    $i = $r <= $n ? $r : 2 * $n - $r;
+    echo str_repeat(" ", $n - $i) . str_repeat("*", 2 * $i - 1) . PHP_EOL;
+}
+```
+
+**Output:**
+
+```text
+    *
+   ***
+  *****
+ *******
+*********
+ *******
+  *****
+   ***
+    *
+```
+
+##### 22. Print a hollow square star pattern
+
+**ANS :**
+
+###### Way 1: Without built-in solution functions
+
+```php
+<?php
+$n = 5;
+for ($i = 1; $i <= $n; $i++) {
+    for ($j = 1; $j <= $n; $j++) echo ($i == 1 || $i == $n || $j == 1 || $j == $n) ? "*" : " ";
+    echo PHP_EOL;
+}
+```
+
+###### Way 2: Using built-in functions
+
+```php
+<?php
+$n = 5;
+for ($i = 1; $i <= $n; $i++) echo ($i == 1 || $i == $n ? str_repeat("*", $n) : "*" . str_repeat(" ", $n - 2) . "*") . PHP_EOL;
+```
+
+**Output:**
+
+```text
+*****
+*   *
+*   *
+*   *
+*****
+```
+
+##### 23. Print an increasing number triangle
+
+**ANS :**
+
+###### Way 1: Without built-in solution functions
+
+```php
+<?php
+$n = 5;
+for ($i = 1; $i <= $n; $i++) {
+    for ($j = 1; $j <= $i; $j++) echo $j . ($j == $i ? "" : " ");
+    echo PHP_EOL;
+}
+```
+
+###### Way 2: Using built-in functions
+
+```php
+<?php
+$n = 5;
+for ($i = 1; $i <= $n; $i++) echo implode(" ", range(1, $i)) . PHP_EOL;
+```
+
+**Output:**
+
+```text
+1
+1 2
+1 2 3
+1 2 3 4
+1 2 3 4 5
+```
+
+##### 24. Print Floyd’s triangle
+
+**ANS :**
+
+###### Way 1: Without built-in solution functions
+
+```php
+<?php
+$n = 5;
+$num = 1;
+for ($i = 1; $i <= $n; $i++) {
+    for ($j = 1; $j <= $i; $j++) echo $num++ . ($j == $i ? "" : " ");
+    echo PHP_EOL;
+}
+```
+
+###### Way 2: Using built-in functions
+
+```php
+<?php
+$n = 5;
+$num = 1;
+for ($i = 1; $i <= $n; $i++) {
+    echo implode(" ", range($num, $num + $i - 1)) . PHP_EOL;
+    $num += $i;
+}
+```
+
+**Output:**
+
+```text
+1
+2 3
+4 5 6
+7 8 9 10
+11 12 13 14 15
+```
+
+##### 25. Print an alphabet triangle
+
+**ANS :**
+
+###### Way 1: Without built-in solution functions
+
+```php
+<?php
+$n = 5;
+for ($i = 1; $i <= $n; $i++) {
+    for ($j = 0; $j < $i; $j++) echo chr(65 + $j) . ($j == $i - 1 ? "" : " ");
+    echo PHP_EOL;
+}
+```
+
+###### Way 2: Using built-in functions
+
+```php
+<?php
+$n = 5;
+for ($i = 1; $i <= $n; $i++) echo implode(" ", range("A", chr(64 + $i))) . PHP_EOL;
+```
+
+**Output:**
+
+```text
+A
+A B
+A B C
+A B C D
+A B C D E
+```
 
 ---
 
 # 🟡 OFTEN ASKED — 5–6 years
 
-**Q. Use PDO prepared statements to prevent SQL injection.**
+##### 26. Use PDO prepared statements to prevent SQL injection
 
 **ANS :**
 
@@ -499,7 +734,7 @@ print_r($stmt->fetchAll(PDO::FETCH_ASSOC));
 
 Requires pdo_sqlite. Output: one user.
 
-**Q. Implement a database transaction.**
+##### 27. Implement a database transaction
 
 **ANS :**
 
@@ -521,7 +756,7 @@ print_r($db->query('SELECT * FROM accounts')->fetchAll(PDO::FETCH_ASSOC));
 
 Requires pdo_sqlite. Balances: 70 and 30.
 
-**Q. Read a large file line by line using a generator.**
+##### 28. Read a large file line by line using a generator
 
 **ANS :**
 
@@ -537,7 +772,7 @@ try { file_put_contents($p,"one\ntwo\n"); foreach(lines($p) as $line) echo $line
 
 Output: one and two on separate lines.
 
-**Q. Implement retry logic for a failing operation.**
+##### 29. Implement retry logic for a failing operation
 
 **ANS :**
 
@@ -558,118 +793,11 @@ $n=0; echo retry(function() use (&$n) { if(++$n<2) throw new RuntimeException('T
 
 Output: OK. Retry only transient failures in production.
 
-**Q. Write a PSR-4 autoloader with spl_autoload_register().**
-
-**ANS :**
-
-```php
-<?php
-$base = sys_get_temp_dir() . '/psr4demo';
-@mkdir("$base/src/Models", 0777, true);
-file_put_contents("$base/src/Models/User.php", '<?php namespace App\Models; class User { public string $name = "Amit"; }');
-
-spl_autoload_register(function (string $class) use ($base): void {
-    $prefix = 'App\\';                                   // namespace prefix → src/
-    if (!str_starts_with($class, $prefix)) return;
-    $file = "$base/src/" . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
-    if (is_file($file)) require $file;
-});
-
-echo (new App\Models\User())->name;   // App\Models\User → src/Models/User.php
-```
-
-Output: Amit. The class file is loaded only when the class is first used. With Composer, the same mapping is `"autoload": {"psr-4": {"App\\": "src/"}}` and `require 'vendor/autoload.php';`.
-
-**Q. Generate and verify a CSRF token.**
-
-**ANS :**
-
-```php
-<?php
-session_start();
-$_SESSION['csrf'] ??= bin2hex(random_bytes(32));
-echo '<input type="hidden" name="csrf" value="' . $_SESSION['csrf'] . '">', PHP_EOL;
-
-function checkCsrf(?string $sent): bool {
-    return is_string($sent) && hash_equals($_SESSION['csrf'], $sent);
-}
-var_export(checkCsrf($_SESSION['csrf'])); echo PHP_EOL;   // real form
-var_export(checkCsrf('forged'));                          // attacker's form
-```
-
-Output: the hidden input, then true, then false. `hash_equals()` compares in constant time.
-
-**Q. Secure a session against hijacking.**
-
-**ANS :**
-
-```php
-<?php
-ini_set('session.use_strict_mode', '1');   // reject session IDs the server didn't create
-session_set_cookie_params([
-    'httponly' => true,                    // JavaScript cannot read the cookie
-    'secure'   => true,                    // sent only over HTTPS
-    'samesite' => 'Lax',
-]);
-session_start();
-$oldId = session_id();
-
-// after a successful login:
-session_regenerate_id(true);               // new ID, old session deleted
-$_SESSION['user_id'] = 42;
-var_export($oldId !== session_id());
-```
-
-Output: true. Regenerating the ID on login stops session fixation; httponly, secure and strict mode make the ID harder to steal or plant.
-
-**Q. Read and write data using streams (php://memory, php://output).**
-
-**ANS :**
-
-```php
-<?php
-$stream = fopen('php://memory', 'r+');
-fwrite($stream, "line 1\nline 2\n");
-rewind($stream);                                   // back to the start before reading
-while (($line = fgets($stream)) !== false) echo strtoupper($line);
-fclose($stream);
-
-file_put_contents('php://output', 'written to output' . PHP_EOL);
-```
-
-Output: LINE 1, LINE 2, written to output. Streams use the same fopen/fwrite/fgets functions for memory, files, output and network.
-
-**Q. Use SPL data structures: SplStack and SplQueue.**
-
-**ANS :**
-
-```php
-<?php
-function isBalanced(string $s): bool {
-    $stack = new SplStack();
-    $pairs = [')' => '(', ']' => '[', '}' => '{'];
-    foreach (str_split($s) as $ch) {
-        if (in_array($ch, $pairs, true)) $stack->push($ch);
-        elseif (isset($pairs[$ch]) && ($stack->isEmpty() || $stack->pop() !== $pairs[$ch])) return false;
-    }
-    return $stack->isEmpty();
-}
-var_export(isBalanced('{[()]}')); echo PHP_EOL;
-var_export(isBalanced('([)]')); echo PHP_EOL;
-
-$queue = new SplQueue();
-$queue->enqueue('first');
-$queue->enqueue('second');
-echo $queue->dequeue();
-```
-
-Output: true, false, first. SplStack is last in, first out; SplQueue is first in, first out.
-
 ---
 
 # ⚪ RARE / ADDITIONAL — 5–6 years
 
-**Q. Implement a simple in-memory TTL cache.**
+##### 30. Implement a simple in-memory TTL cache
 
 **ANS :**
 

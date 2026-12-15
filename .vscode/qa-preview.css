@@ -1,4 +1,4 @@
-/* Markdown preview style for Questions-&-Answers/*.md
+/* Markdown preview style for Questions-&-Answers/*.md and Coding Round/*.md
    Questions are written as ##### (h5) headings - no other file in this repo uses h5. */
 
 h5 {
@@ -55,4 +55,20 @@ h2[id^="only-study-questions"] {
 h2[id="what-to-study-first"] {
   background: #6e40c9;
   border-left: 8px solid #3d2470;
+}
+
+/* "Way 1: ..." / "Way 2: ..." labels in Coding Round files (###### h6):
+   small, italic and green, like a code comment. h6 is used only for these. */
+h6 {
+  font-size: 0.9em;
+  font-weight: 600;
+  font-style: italic;
+  margin-top: 1em;
+  margin-bottom: 0.3em;
+  color: #22863a;
+}
+
+body.vscode-dark h6,
+body.vscode-high-contrast h6 {
+  color: #6a9955;
 }

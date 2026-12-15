@@ -14,7 +14,7 @@ Node.js 22 / CommonJS. Save each answer as `app.cjs`, run `node app.cjs` (or `no
 
 ## 🔴 MUST KNOW — Live coding
 
-**Q. [3–5 years] Run independent operations in parallel.**
+##### 1. [3–5 years] Run independent operations in parallel
 
 **ANS :**
 
@@ -30,7 +30,7 @@ main().catch(console.error);
 ```
 Promise.all does not cancel remaining work on failure.
 
-**Q. [3–5 years] Create a GET API with route and query parameters.**
+##### 2. [3–5 years] Create a GET API with route and query parameters
 
 **ANS :**
 
@@ -48,7 +48,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 
 Test: `GET http://localhost:3000/users/42?search=phone`
 
-**Q. [3–5 years] Create a POST API with input validation.**
+##### 3. [3–5 years] Create a POST API with input validation
 
 **ANS :**
 
@@ -74,7 +74,7 @@ app.post('/users', async (req, res) => {
 app.listen(3000, () => console.log('Server running on port 3000'));
 ```
 
-**Q. [3–5 years] Write centralized Express error middleware.**
+##### 4. [3–5 years] Write centralized Express error middleware
 
 **ANS :**
 
@@ -97,7 +97,7 @@ app.use((err, req, res, next) => {
 app.listen(3000, () => console.log('Server running on port 3000'));
 ```
 
-**Q. [3–5 years] Write authentication middleware using a supplied token verifier.**
+##### 5. [3–5 years] Write authentication middleware using a supplied token verifier
 
 **ANS :**
 
@@ -125,7 +125,7 @@ app.get('/profile', authenticate, (req, res) => res.json(req.user));
 app.listen(3000, () => console.log('Server running on port 3000'));
 ```
 
-**Q. [3–5 years] Write a unit test using the built-in Node.js test runner.**
+##### 6. [3–5 years] Write a unit test using the built-in Node.js test runner
 
 **ANS :**
 
@@ -137,7 +137,7 @@ test('adds two numbers', () => {
 });
 ```
 
-**Q. [3–5 years] Write request logging middleware.**
+##### 7. [3–5 years] Write request logging middleware
 
 **ANS :**
 
@@ -159,7 +159,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 
 Test: GET /health; inspect terminal.
 
-**Q. [3–5 years] Implement reusable request validation middleware.**
+##### 8. [3–5 years] Implement reusable request validation middleware
 
 **ANS :**
 
@@ -180,7 +180,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 
 Test: POST /users with `{}` returns 400.
 
-**Q. [3–5 years] Create a PATCH API to update a user.**
+##### 9. [3–5 years] Create a PATCH API to update a user
 
 **ANS :**
 
@@ -203,7 +203,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 ```
 
 
-**Q. [3–5 years] Create a DELETE API.**
+##### 10. [3–5 years] Create a DELETE API
 
 **ANS :**
 
@@ -222,7 +222,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 ```
 
 
-**Q. [3–5 years] Paginate an array of users.**
+##### 11. [3–5 years] Paginate an array of users
 
 **ANS :**
 
@@ -245,7 +245,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 ```
 
 
-**Q. [3–5 years] Search users by name.**
+##### 12. [3–5 years] Search users by name
 
 **ANS :**
 
@@ -268,7 +268,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 ```
 
 
-**Q. [3–5 years] Filter active users.**
+##### 13. [3–5 years] Filter active users
 
 **ANS :**
 
@@ -289,7 +289,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 ```
 
 
-**Q. [3–5 years] Sort users by name.**
+##### 14. [3–5 years] Sort users by name
 
 **ANS :**
 
@@ -312,7 +312,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 ```
 
 
-**Q. [3–5 years] Hash a password using bcrypt.**
+##### 15. [3–5 years] Hash a password using bcrypt
 
 **ANS :**
 
@@ -325,7 +325,7 @@ main().catch(console.error);
 ```
 
 
-**Q. [3–5 years] Verify a password using bcrypt.**
+##### 16. [3–5 years] Verify a password using bcrypt
 
 **ANS :**
 
@@ -342,7 +342,7 @@ main().catch(console.error);
 ```
 
 
-**Q. [3–5 years] Generate a JWT.**
+##### 17. [3–5 years] Generate a JWT
 
 **ANS :**
 
@@ -356,7 +356,7 @@ console.log(jwt.sign({sub:'1'},secret,{algorithm:'HS256',expiresIn:'15m'}));
 ```
 
 
-**Q. [3–5 years] Verify a JWT.**
+##### 18. [3–5 years] Verify a JWT
 
 **ANS :**
 
@@ -371,7 +371,7 @@ console.log(jwt.verify(token,secret,{algorithms:['HS256']}).sub); // 1
 ```
 
 
-**Q. [3–5 years] Create a registration API.**
+##### 19. [3–5 years] Create a registration API
 
 **ANS :**
 
@@ -395,7 +395,7 @@ app.listen(3000);
 ```
 
 
-**Q. [3–5 years] Create a login API.**
+##### 20. [3–5 years] Create a login API
 
 **ANS :**
 
@@ -423,7 +423,7 @@ start().catch(console.error);
 ```
 
 
-**Q. [3–5 years] Write JWT authentication middleware.**
+##### 21. [3–5 years] Write JWT authentication middleware
 
 **ANS :**
 
@@ -449,7 +449,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 ```
 
 
-**Q. [3–5 years] Write role-based authorization middleware.**
+##### 22. [3–5 years] Write role-based authorization middleware
 
 **ANS :**
 
@@ -470,7 +470,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 ```
 
 
-**Q. [3–5 years] Fetch a user using a parameterized PostgreSQL query.**
+##### 23. [3–5 years] Fetch a user using a parameterized PostgreSQL query
 
 **ANS :**
 
@@ -493,7 +493,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 ```
 
 
-**Q. [3–5 years] Write an integration test for an Express API.**
+##### 24. [3–5 years] Write an integration test for an Express API
 
 **ANS :**
 
@@ -511,7 +511,7 @@ test('rejects missing name',async()=>{await request(app).post('/users').send({})
 
 Run `node --test app.cjs`.
 
-**Q. [5–6 years] Implement API rate limiting.**
+##### 25. [5–6 years] Implement API rate limiting
 
 **ANS :**
 
@@ -529,7 +529,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 
 Send 11 requests within one minute; expect 429 on the last. Default store is single-process.
 
-**Q. [5–6 years] Implement an idempotent POST API.**
+##### 26. [5–6 years] Implement an idempotent POST API
 
 **ANS :**
 
@@ -553,7 +553,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 
 Send the same key and product twice; the ID stays the same. Single-process demo; production requires a durable unique key scoped to the authenticated user.
 
-**Q. [5–6 years] Prevent overselling using an atomic database update.**
+##### 27. [5–6 years] Prevent overselling using an atomic database update
 
 **ANS :**
 
@@ -579,7 +579,7 @@ Setup: `CREATE TABLE products(id INT PRIMARY KEY, stock INT NOT NULL CHECK(stock
 
 ## 🟡 OFTEN ASKED — Advanced coding
 
-**Q. [5–6 years] Process 1,000 async tasks with at most 5 running concurrently.**
+##### 28. [5–6 years] Process 1,000 async tasks with at most 5 running concurrently
 
 **ANS :**
 
@@ -610,7 +610,7 @@ main().catch(console.error);
 ```
 Preserves order and collects individual failures.
 
-**Q. [5–6 years] Transfer money using a database transaction.**
+##### 29. [5–6 years] Transfer money using a database transaction
 
 **ANS :**
 
@@ -637,7 +637,7 @@ transfer(1,2,100).then(()=>console.log('Transferred')).catch(console.error).fina
 
 Setup: `CREATE TABLE accounts(id INT PRIMARY KEY,balance BIGINT NOT NULL CHECK(balance>=0)); INSERT INTO accounts VALUES(1,500),(2,0);` Set DATABASE_URL. Amounts are integer minor currency units.
 
-**Q. [5–6 years] Implement an LRU cache.**
+##### 30. [5–6 years] Implement an LRU cache
 
 **ANS :**
 
@@ -652,7 +652,7 @@ const cache=new LRU(2);cache.set('a',1);cache.set('b',2);cache.get('a');cache.se
 
 Expected: undefined 1.
 
-**Q. [3–5 years] Read two files concurrently using Node.js.**
+##### 31. [3–5 years] Read two files concurrently using Node.js
 
 **ANS :**
 
@@ -669,7 +669,7 @@ async function main() {
 main().catch(console.error);
 ```
 
-**Q. [3–5 years] Create and consume a custom event.**
+##### 32. [3–5 years] Create and consume a custom event
 
 **ANS :**
 
@@ -680,7 +680,7 @@ bus.on('saved', id => console.log(id));
 bus.emit('saved', 42);
 ```
 
-**Q. [3–5 years] Upload a file with a size limit.**
+##### 33. [3–5 years] Upload a file with a size limit
 
 **ANS :**
 
@@ -702,7 +702,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 
 Test: send multipart form field file. Files are stored locally; production needs content inspection and access controls.
 
-**Q. [5–6 years] Retry a transient failure with exponential backoff.**
+##### 34. [5–6 years] Retry a transient failure with exponential backoff
 
 **ANS :**
 
@@ -726,7 +726,7 @@ retry(async () => {
 ```
 Retry only safe or idempotent operations; honor Retry-After when applicable.
 
-**Q. [5–6 years] Implement an HTTP request timeout.**
+##### 35. [5–6 years] Implement an HTTP request timeout
 
 **ANS :**
 
@@ -748,7 +748,7 @@ server.listen(0, '127.0.0.1', async () => {
 ```
 Cancellation must be supported by the underlying operation.
 
-**Q. [5–6 years] Copy a large file without loading it fully into memory.**
+##### 36. [5–6 years] Copy a large file without loading it fully into memory
 
 **ANS :**
 
@@ -763,7 +763,7 @@ async function main() {
 main().catch(console.error);
 ```
 
-**Q. [5–6 years] Prevent concurrent cache misses from calling the same loader repeatedly.**
+##### 37. [5–6 years] Prevent concurrent cache misses from calling the same loader repeatedly
 
 **ANS :**
 
@@ -787,7 +787,7 @@ main().catch(console.error);
 
 ## ⚪ RARE / ADDITIONAL — Specialized coding
 
-**Q. [3–5 years] Write a native HTTP server returning JSON.**
+##### 38. [3–5 years] Write a native HTTP server returning JSON
 
 **ANS :**
 
@@ -799,7 +799,7 @@ http.createServer((req, res) => {
 }).listen(3000);
 ```
 
-**Q. [5–6 years] Implement graceful HTTP server shutdown.**
+##### 39. [5–6 years] Implement graceful HTTP server shutdown
 
 **ANS :**
 
@@ -822,7 +822,7 @@ process.once('SIGTERM', shutdown);
 process.once('SIGINT', shutdown);
 ```
 
-**Q. [5–6 years] Compress a large file using streams.**
+##### 40. [5–6 years] Compress a large file using streams
 
 **ANS :**
 
@@ -837,7 +837,7 @@ async function compress(src, dest) {
 compress('input.csv', 'output.csv.gz').then(() => console.log('Done')).catch(console.error);
 ```
 
-**Q. [5–6 years] Measure event loop delay in milliseconds.**
+##### 41. [5–6 years] Measure event loop delay in milliseconds
 
 **ANS :**
 
@@ -853,7 +853,7 @@ setTimeout(() => { clearInterval(timer); h.disable(); }, 15000);
 
 ## ⚪ ADDITIONAL — Machine coding / integrated assignments
 
-**Q. [3–5 years | integrated practice] Build complete CRUD APIs for users.**
+##### 42. [3–5 years | integrated practice] Build complete CRUD APIs for users
 
 **ANS :**
 
@@ -888,7 +888,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 
 Test: POST /users with `{"name":"Amit"}`, then GET, PATCH and DELETE using the returned ID.
 
-**Q. [3–5 years | integrated practice] Implement pagination, searching, filtering and sorting.**
+##### 43. [3–5 years | integrated practice] Implement pagination, searching, filtering and sorting
 
 **ANS :**
 
@@ -912,7 +912,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 
 Test: GET /users?page=1&limit=1&active=true
 
-**Q. [3–5 years | integrated practice] Implement registration, login and JWT authentication.**
+##### 44. [3–5 years | integrated practice] Implement registration, login and JWT authentication
 
 **ANS :**
 
@@ -952,7 +952,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 
 Set JWT_SECRET in your environment. Register and login with email/password; send returned token as Authorization: Bearer TOKEN to /profile. Demo uses in-memory storage.
 
-**Q. [3–5 years | integrated practice] Implement PostgreSQL CRUD using parameterized queries.**
+##### 45. [3–5 years | integrated practice] Implement PostgreSQL CRUD using parameterized queries
 
 **ANS :**
 
