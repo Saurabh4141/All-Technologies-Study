@@ -1,7 +1,7 @@
 # MySQL, PostgreSQL & Redis – Practice Questions & Answers
 
 Non-coding questions from the **Must know** and **Often asked** parts of
-`Coding Round/mysql-postgres-redis-all-db-practise/DATABASE_INTERVIEW_PLAN.md`.
+`Coding Round/SQL/SQL_Coding_Practice.md`.
 Questions already answered in `databases-sql-questions-answers.md` or
 `postgres-questions-answers.md` are left out. The SQL coding queries stay in the plan file.
 
