@@ -7,3 +7,6 @@ My Work/Listen/*
 !My Work/Listen/audio/
 My Work/Listen/audio/*
 !My Work/Listen/audio/*.mp3
+
+# LD interview question list: keep it local only
+LD_NodeJS_Interview_Questions.md
