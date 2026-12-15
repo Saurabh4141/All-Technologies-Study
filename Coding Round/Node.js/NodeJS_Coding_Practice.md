@@ -575,11 +575,79 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 
 Setup: `CREATE TABLE products(id INT PRIMARY KEY, stock INT NOT NULL CHECK(stock>=0)); INSERT INTO products VALUES(1,1);` Set DATABASE_URL. Send two simultaneous POST /products/1/buy requests; only one succeeds.
 
+##### 28. [3–5 years] Predict the output of a program using console.log and process.nextTick, and explain its execution sequence
+
+*(Asked in LD Interview Question)*
+
+**ANS :**
+
+```javascript
+console.log('1. Start');
+
+process.nextTick(() => {
+    console.log('2. Next Tick');
+});
+
+console.log('3. End');
+```
+
+Output:
+
+```text
+1. Start
+3. End
+2. Next Tick
+```
+
+1. Synchronous code runs first, line by line: `1. Start`, then `3. End`.
+2. `process.nextTick()` puts its callback in the **nextTick queue**. That queue runs as soon as
+   the current synchronous code finishes, before Promises, timers and I/O callbacks:
+   `2. Next Tick`.
+
+
+##### 29. [3–5 years] Read a single-line JSON string from standard input with readline and print its name property (handle invalid JSON)
+
+*(Asked in LD Interview Question)*
+
+**ANS :**
+
+```javascript
+const readline = require('readline');
+
+const rl = readline.createInterface({ input: process.stdin });
+
+rl.once('line', (line) => {
+  try {
+    const data = JSON.parse(line);
+    if (data !== null && typeof data === 'object' && 'name' in data) {
+      console.log(data.name);
+    } else {
+      console.log('name property not found');
+    }
+  } catch (err) {
+    console.log('Invalid JSON');
+  }
+  rl.close();
+});
+```
+
+Run `node app.cjs`, type the line and press Enter.
+
+```text
+Input: {"name":"Saurabh"}   Output: Saurabh
+Input: {name:Saurabh}       Output: Invalid JSON
+Input: {"age":30}           Output: name property not found
+```
+
+`JSON.parse` throws on invalid JSON, so it sits inside `try/catch`. `rl.once('line')` reads only
+the first line, then `rl.close()` ends the input.
+
+
 ---
 
 ## 🟡 OFTEN ASKED — Advanced coding
 
-##### 28. [5–6 years] Process 1,000 async tasks with at most 5 running concurrently
+##### 30. [5–6 years] Process 1,000 async tasks with at most 5 running concurrently
 
 **ANS :**
 
@@ -610,7 +678,7 @@ main().catch(console.error);
 ```
 Preserves order and collects individual failures.
 
-##### 29. [5–6 years] Transfer money using a database transaction
+##### 31. [5–6 years] Transfer money using a database transaction
 
 **ANS :**
 
@@ -637,7 +705,7 @@ transfer(1,2,100).then(()=>console.log('Transferred')).catch(console.error).fina
 
 Setup: `CREATE TABLE accounts(id INT PRIMARY KEY,balance BIGINT NOT NULL CHECK(balance>=0)); INSERT INTO accounts VALUES(1,500),(2,0);` Set DATABASE_URL. Amounts are integer minor currency units.
 
-##### 30. [5–6 years] Implement an LRU cache
+##### 32. [5–6 years] Implement an LRU cache
 
 **ANS :**
 
@@ -652,7 +720,7 @@ const cache=new LRU(2);cache.set('a',1);cache.set('b',2);cache.get('a');cache.se
 
 Expected: undefined 1.
 
-##### 31. [3–5 years] Read two files concurrently using Node.js
+##### 33. [3–5 years] Read two files concurrently using Node.js
 
 **ANS :**
 
@@ -669,7 +737,9 @@ async function main() {
 main().catch(console.error);
 ```
 
-##### 32. [3–5 years] Create and consume a custom event
+##### 34. [3–5 years] Create and consume a custom event
+
+*(Asked in LD Interview Question)*
 
 **ANS :**
 
@@ -680,7 +750,7 @@ bus.on('saved', id => console.log(id));
 bus.emit('saved', 42);
 ```
 
-##### 33. [3–5 years] Upload a file with a size limit
+##### 35. [3–5 years] Upload a file with a size limit
 
 **ANS :**
 
@@ -702,7 +772,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 
 Test: send multipart form field file. Files are stored locally; production needs content inspection and access controls.
 
-##### 34. [5–6 years] Retry a transient failure with exponential backoff
+##### 36. [5–6 years] Retry a transient failure with exponential backoff
 
 **ANS :**
 
@@ -726,7 +796,7 @@ retry(async () => {
 ```
 Retry only safe or idempotent operations; honor Retry-After when applicable.
 
-##### 35. [5–6 years] Implement an HTTP request timeout
+##### 37. [5–6 years] Implement an HTTP request timeout
 
 **ANS :**
 
@@ -748,7 +818,7 @@ server.listen(0, '127.0.0.1', async () => {
 ```
 Cancellation must be supported by the underlying operation.
 
-##### 36. [5–6 years] Copy a large file without loading it fully into memory
+##### 38. [5–6 years] Copy a large file without loading it fully into memory
 
 **ANS :**
 
@@ -763,7 +833,7 @@ async function main() {
 main().catch(console.error);
 ```
 
-##### 37. [5–6 years] Prevent concurrent cache misses from calling the same loader repeatedly
+##### 39. [5–6 years] Prevent concurrent cache misses from calling the same loader repeatedly
 
 **ANS :**
 
@@ -787,7 +857,7 @@ main().catch(console.error);
 
 ## ⚪ RARE / ADDITIONAL — Specialized coding
 
-##### 38. [3–5 years] Write a native HTTP server returning JSON
+##### 40. [3–5 years] Write a native HTTP server returning JSON
 
 **ANS :**
 
@@ -799,7 +869,7 @@ http.createServer((req, res) => {
 }).listen(3000);
 ```
 
-##### 39. [5–6 years] Implement graceful HTTP server shutdown
+##### 41. [5–6 years] Implement graceful HTTP server shutdown
 
 **ANS :**
 
@@ -822,7 +892,7 @@ process.once('SIGTERM', shutdown);
 process.once('SIGINT', shutdown);
 ```
 
-##### 40. [5–6 years] Compress a large file using streams
+##### 42. [5–6 years] Compress a large file using streams
 
 **ANS :**
 
@@ -837,7 +907,7 @@ async function compress(src, dest) {
 compress('input.csv', 'output.csv.gz').then(() => console.log('Done')).catch(console.error);
 ```
 
-##### 41. [5–6 years] Measure event loop delay in milliseconds
+##### 43. [5–6 years] Measure event loop delay in milliseconds
 
 **ANS :**
 
@@ -853,7 +923,7 @@ setTimeout(() => { clearInterval(timer); h.disable(); }, 15000);
 
 ## ⚪ ADDITIONAL — Machine coding / integrated assignments
 
-##### 42. [3–5 years | integrated practice] Build complete CRUD APIs for users
+##### 44. [3–5 years | integrated practice] Build complete CRUD APIs for users
 
 **ANS :**
 
@@ -888,7 +958,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 
 Test: POST /users with `{"name":"Amit"}`, then GET, PATCH and DELETE using the returned ID.
 
-##### 43. [3–5 years | integrated practice] Implement pagination, searching, filtering and sorting
+##### 45. [3–5 years | integrated practice] Implement pagination, searching, filtering and sorting
 
 **ANS :**
 
@@ -912,7 +982,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 
 Test: GET /users?page=1&limit=1&active=true
 
-##### 44. [3–5 years | integrated practice] Implement registration, login and JWT authentication
+##### 46. [3–5 years | integrated practice] Implement registration, login and JWT authentication
 
 **ANS :**
 
@@ -952,7 +1022,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 
 Set JWT_SECRET in your environment. Register and login with email/password; send returned token as Authorization: Bearer TOKEN to /profile. Demo uses in-memory storage.
 
-##### 45. [3–5 years | integrated practice] Implement PostgreSQL CRUD using parameterized queries
+##### 47. [3–5 years | integrated practice] Implement PostgreSQL CRUD using parameterized queries
 
 **ANS :**
 

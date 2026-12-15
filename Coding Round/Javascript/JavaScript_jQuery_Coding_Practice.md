@@ -698,12 +698,43 @@ console.log(nums.myFind(n => n > 2), nums.myFindIndex(n => n > 2)); // 3 2
 console.log(nums.myIndexOf(3), [NaN].myIncludes(NaN)); // 2 true
 ```
 
+##### 40. [3–5 years] Swap two variables using a temporary variable, without a temporary variable, and with array destructuring
+
+*(Asked in LD Interview Question)*
+
+**ANS :**
+
+```javascript
+// 1. Using a temporary variable
+let a = 5, b = 10;
+const temp = a;
+a = b;
+b = temp;
+console.log(a, b); // 10 5
+
+// 2. Without a temporary variable (addition and subtraction)
+let x = 5, y = 10;
+x = x + y; // x = 15
+y = x - y; // y = 5
+x = x - y; // x = 10
+console.log(x, y); // 10 5
+
+// 3. Using array destructuring
+let p = 5, q = 10;
+[p, q] = [q, p];
+console.log(p, q); // 10 5
+```
+
+The addition/subtraction way works only for numbers. Destructuring is the usual way in modern
+JavaScript.
+
+
 
 ---
 
 ## JavaScript — 🟡 OFTEN ASKED
 
-##### 40. [5–6 years] Implement memoization for a single primitive argument
+##### 41. [5–6 years] Implement memoization for a single primitive argument
 
 **ANS :**
 
@@ -718,7 +749,7 @@ const square = memoize(x=>x*x); console.log(square(4),square(4)); // 16 16
 ```
 
 
-##### 41. [5–6 years] Implement a simple LRU cache
+##### 42. [5–6 years] Implement a simple LRU cache
 
 **ANS :**
 
@@ -734,7 +765,7 @@ const cache = new LRU(2); cache.set('a',1); cache.set('b',2); cache.get('a'); ca
 ```
 
 
-##### 42. [5–6 years] Implement a Promise-based sleep function
+##### 43. [5–6 years] Implement a Promise-based sleep function
 
 **ANS :**
 
@@ -746,7 +777,7 @@ sleep(100).then(()=>console.log('Done'));
 ```
 
 
-##### 43. [5–6 years] Implement function currying for three arguments
+##### 44. [5–6 years] Implement function currying for three arguments
 
 **ANS :**
 
@@ -758,7 +789,7 @@ console.log(curry((a,b,c)=>a+b+c)(1)(2)(3)); // 6
 ```
 
 
-##### 44. [5–6 years] Implement a deep clone for plain objects and arrays
+##### 45. [5–6 years] Implement a deep clone for plain objects and arrays
 
 **ANS :**
 
@@ -778,7 +809,7 @@ console.log(original.a,copy.a); // [1] [1,2]
 ```
 
 
-##### 45. [5–6 years] Find continuous subarrays whose sum equals a given number
+##### 46. [5–6 years] Find continuous subarrays whose sum equals a given number
 
 **ANS :**
 
@@ -812,7 +843,7 @@ console.log(firstSubarray([1, 4, 20, 3, 10, 5], 33)); // [ 20, 3, 10 ]
 ```
 
 
-##### 46. [5–6 years] Count distinct elements in every window of size k
+##### 47. [5–6 years] Count distinct elements in every window of size k
 
 **ANS :**
 
@@ -835,7 +866,7 @@ console.log(distinctInWindows([1, 2, 1, 3, 4, 2, 3], 4)); // [ 3, 4, 4, 3 ]
 ```
 
 
-##### 47. [5–6 years] Find the rotation with the maximum Hamming distance
+##### 48. [5–6 years] Find the rotation with the maximum Hamming distance
 
 **ANS :**
 
@@ -857,7 +888,7 @@ console.log(maxHammingRotation([1, 4, 1]));    // 2
 ```
 
 
-##### 48. [5–6 years] Check whether a string is a rotation of a palindrome
+##### 49. [5–6 years] Check whether a string is a rotation of a palindrome
 
 **ANS :**
 
@@ -876,7 +907,7 @@ console.log(isRotatedPalindrome('abcde')); // false
 ```
 
 
-##### 49. [5–6 years] Check whether two strings are k-anagrams
+##### 50. [5–6 years] Check whether two strings are k-anagrams
 
 **ANS :**
 
@@ -899,7 +930,7 @@ console.log(areKAnagrams('geeks', 'eggkf', 1));     // false (2 changes)
 ```
 
 
-##### 50. [5–6 years] Find all distinct palindromic substrings of a string
+##### 51. [5–6 years] Find all distinct palindromic substrings of a string
 
 **ANS :**
 
@@ -921,7 +952,7 @@ console.log(palindromicSubstrings('abaaa')); // [ 'a', 'b', 'aba', 'aa', 'aaa' ]
 ```
 
 
-##### 51. [5–6 years] Check whether a string has a repeated subsequence (length 2 or more)
+##### 52. [5–6 years] Check whether a string has a repeated subsequence (length 2 or more)
 
 **ANS :**
 
@@ -942,12 +973,281 @@ console.log(hasRepeatedSubsequence('XBXAXB'));  // true  (X appears 3 times)
 console.log(hasRepeatedSubsequence('ABCA'));    // false
 ```
 
+##### 53. [5–6 years] Implement a singly linked list without a library: add, update, delete, remove, search and display
+
+*(Asked in LD Interview Question)*
+
+**ANS :**
+
+```javascript
+class Node {
+  constructor(data) {
+    this.data = data;
+    this.next = null;
+  }
+}
+
+class LinkedList {
+  constructor() {
+    this.head = null;
+  }
+
+  // Insert a node at the end
+  add(data) {
+    const node = new Node(data);
+    if (!this.head) {
+      this.head = node;
+      return;
+    }
+    let current = this.head;
+    while (current.next) current = current.next;
+    current.next = node;
+  }
+
+  // Update the first matching node
+  update(oldValue, newValue) {
+    let current = this.head;
+    while (current) {
+      if (current.data === oldValue) {
+        current.data = newValue;
+        return true;
+      }
+      current = current.next;
+    }
+    return false; // value not found
+  }
+
+  // Delete the first matching node
+  delete(value) {
+    if (!this.head) return false;        // empty list
+    if (this.head.data === value) {      // deleting the head
+      this.head = this.head.next;
+      return true;
+    }
+    let prev = this.head;
+    while (prev.next && prev.next.data !== value) prev = prev.next;
+    if (!prev.next) return false;        // value not found
+    prev.next = prev.next.next;          // skip the deleted node
+    return true;
+  }
+
+  // Alias for delete
+  remove(value) {
+    return this.delete(value);
+  }
+
+  // Check whether a value exists
+  search(value) {
+    let current = this.head;
+    while (current) {
+      if (current.data === value) return true;
+      current = current.next;
+    }
+    return false;
+  }
+
+  // Display all nodes in sequence
+  display() {
+    if (!this.head) {
+      console.log('List is empty');
+      return;
+    }
+    const values = [];
+    let current = this.head;
+    while (current) {
+      values.push(current.data);
+      current = current.next;
+    }
+    console.log(values.join(' -> '));
+  }
+}
+
+const list = new LinkedList();
+list.display();                // List is empty
+console.log(list.delete(5));   // false (empty list)
+list.add(10);
+list.add(20);
+list.add(30);
+list.display();                // 10 -> 20 -> 30
+list.update(20, 25);
+list.display();                // 10 -> 25 -> 30
+list.delete(10);               // delete the head
+list.display();                // 25 -> 30
+console.log(list.remove(99));  // false (value not found)
+console.log(list.search(30));  // true
+console.log(list.search(10));  // false
+```
+
+- **Empty list:** `delete` returns `false` and `display` prints `List is empty`.
+- **Deleting the head:** move `head` to the next node.
+- **Value not found:** `update`, `delete` and `remove` return `false`.
+
+##### 54. [5–6 years] Reverse a linked list
+
+*(Asked in LD Interview Question)*
+
+**ANS :**
+
+```javascript
+class Node {
+  constructor(data) {
+    this.data = data;
+    this.next = null;
+  }
+}
+
+function reverseList(head) {
+  let prev = null;
+  let current = head;
+  while (current) {
+    const next = current.next; // 1. remember the next node
+    current.next = prev;       // 2. point this node backwards
+    prev = current;            // 3. move prev forward
+    current = next;            // 4. move current forward
+  }
+  return prev;                 // prev is the new head
+}
+
+// Build 1 -> 2 -> 3 -> 4
+const head = new Node(1);
+head.next = new Node(2);
+head.next.next = new Node(3);
+head.next.next.next = new Node(4);
+
+function print(node) {
+  const values = [];
+  while (node) {
+    values.push(node.data);
+    node = node.next;
+  }
+  console.log(values.join(' -> ') || 'empty');
+}
+
+print(head);              // 1 -> 2 -> 3 -> 4
+print(reverseList(head)); // 4 -> 3 -> 2 -> 1
+print(reverseList(null)); // empty
+```
+
+Walk the list once and point each node's `next` to the node **before** it. Keep three
+pointers: `prev`, `current` and `next`. When `current` becomes `null`, `prev` is the new head.
+
+- **Time:** O(n). **Space:** O(1).
+- **Empty list:** the loop does not run and `null` is returned.
+
+
+##### 55. [5–6 years] Find the middle node of a linked list
+
+*(Asked in LD Interview Question)*
+
+**ANS :**
+
+```javascript
+class Node {
+  constructor(data) {
+    this.data = data;
+    this.next = null;
+  }
+}
+
+function findMiddle(head) {
+  let slow = head;
+  let fast = head;
+  while (fast && fast.next) {
+    slow = slow.next;      // 1 step
+    fast = fast.next.next; // 2 steps
+  }
+  return slow;             // null for an empty list
+}
+
+function buildList(values) {
+  let head = null;
+  for (let i = values.length - 1; i >= 0; i--) {
+    const node = new Node(values[i]);
+    node.next = head;
+    head = node;
+  }
+  return head;
+}
+
+console.log(findMiddle(buildList([1, 2, 3, 4, 5])).data); // 3
+console.log(findMiddle(buildList([1, 2, 3, 4])).data);    // 3 (second of the two middles)
+console.log(findMiddle(buildList([])));                   // null
+```
+
+Move `slow` 1 step and `fast` 2 steps. When `fast` reaches the end, `slow` is at the middle.
+
+- **Even length:** this returns the **second** of the two middle nodes.
+- **Time:** O(n), one pass. **Space:** O(1).
+
+
+##### 56. [5–6 years] Remove duplicate nodes from a linked list
+
+*(Asked in LD Interview Question)*
+
+**ANS :**
+
+```javascript
+class Node {
+  constructor(data) {
+    this.data = data;
+    this.next = null;
+  }
+}
+
+function removeDuplicates(head) {
+  if (!head) return head;          // empty list
+  const seen = new Set([head.data]);
+  let current = head;
+  while (current.next) {
+    if (seen.has(current.next.data)) {
+      current.next = current.next.next; // skip the duplicate node
+    } else {
+      seen.add(current.next.data);
+      current = current.next;
+    }
+  }
+  return head;
+}
+
+function buildList(values) {
+  let head = null;
+  for (let i = values.length - 1; i >= 0; i--) {
+    const node = new Node(values[i]);
+    node.next = head;
+    head = node;
+  }
+  return head;
+}
+
+function print(node) {
+  const values = [];
+  while (node) {
+    values.push(node.data);
+    node = node.next;
+  }
+  console.log(values.join(' -> ') || 'empty');
+}
+
+print(removeDuplicates(buildList([3, 1, 3, 2, 1, 3]))); // 3 -> 1 -> 2
+print(removeDuplicates(buildList([5, 5, 5])));          // 5
+print(removeDuplicates(buildList([])));                 // empty
+```
+
+Keep a `Set` of values already seen. If the next node's value is in the set, skip that node
+(`current.next = current.next.next`); otherwise add the value and move forward. The first
+occurrence of each value stays, in the original order.
+
+- Works for an **unsorted** list.
+- **Time:** O(n). **Space:** O(n) for the `Set`.
+
+
+
 
 ---
 
 ## jQuery — 🟡 OFTEN ASKED (if on CV)
 
-##### 52. [3–5 years] Select elements by ID, class and attribute
+##### 57. [3–5 years] Select elements by ID, class and attribute
 
 **ANS :**
 
@@ -965,7 +1265,7 @@ console.log($('#user').text(), $('.item').length, $('input[name=email]').length)
 ```
 
 
-##### 53. [3–5 years] Bind a click event to dynamically added buttons
+##### 58. [3–5 years] Bind a click event to dynamically added buttons
 
 **ANS :**
 
@@ -984,7 +1284,7 @@ $('#add').on('click',()=>$('#list').append('<li>Item <button class="remove">Remo
 ```
 
 
-##### 54. [3–5 years] Send an AJAX GET request and handle failure
+##### 59. [3–5 years] Send an AJAX GET request and handle failure
 
 **ANS :**
 
@@ -1002,7 +1302,7 @@ $('#load').on('click',()=>$.ajax({url:'https://jsonplaceholder.typicode.com/user
 ```
 
 
-##### 55. [3–5 years] Prevent duplicate event handlers
+##### 60. [3–5 years] Prevent duplicate event handlers
 
 **ANS :**
 
@@ -1022,7 +1322,7 @@ bind(); bind();
 ```
 
 
-##### 56. [3–5 years] Render untrusted data as text safely
+##### 61. [3–5 years] Render untrusted data as text safely
 
 **ANS :**
 
@@ -1041,7 +1341,7 @@ $('#result').text(apiResponse.name);
 ```
 
 
-##### 57. [3–5 years] Serialize a form without reloading
+##### 62. [3–5 years] Serialize a form without reloading
 
 **ANS :**
 
@@ -1059,7 +1359,7 @@ $('#form').on('submit',function(e){ e.preventDefault(); console.log($(this).seri
 ```
 
 
-##### 58. [3–5 years] Filter a list as the user types
+##### 63. [3–5 years] Filter a list as the user types
 
 **ANS :**
 
@@ -1077,7 +1377,7 @@ $('#search').on('input',function(){const term=$(this).val().toLowerCase(); $('li
 ```
 
 
-##### 59. [3–5 years] Insert 1000 list items efficiently
+##### 64. [3–5 years] Insert 1000 list items efficiently
 
 **ANS :**
 
@@ -1099,7 +1399,7 @@ console.log($list.children().length);
 ```
 
 
-##### 60. [5–6 years] Update many elements while the list is detached from the page
+##### 65. [5–6 years] Update many elements while the list is detached from the page
 
 **ANS :**
 
@@ -1122,7 +1422,7 @@ console.log($list.text());
 ```
 
 
-##### 61. [3–5 years] Merge objects with $.extend() (shallow and deep)
+##### 66. [3–5 years] Merge objects with $.extend() (shallow and deep)
 
 **ANS :**
 
@@ -1144,7 +1444,7 @@ console.log(deep.size);
 ```
 
 
-##### 62. [3–5 years] Validate a form before submitting
+##### 67. [3–5 years] Validate a form before submitting
 
 **ANS :**
 
@@ -1168,7 +1468,7 @@ $('#form').on('submit',function(e){
 ```
 
 
-##### 63. [3–5 years] Read and write HTML5 data attributes
+##### 68. [3–5 years] Read and write HTML5 data attributes
 
 **ANS :**
 
@@ -1189,7 +1489,7 @@ console.log($buy.data('price'), $buy.attr('data-price'));
 ```
 
 
-##### 64. [3–5 years] Add, remove and toggle CSS classes
+##### 69. [3–5 years] Add, remove and toggle CSS classes
 
 **ANS :**
 
@@ -1210,7 +1510,7 @@ $('#toggle').on('click',()=>$('#msg').toggleClass('active'));
 ```
 
 
-##### 65. [3–5 years] Animate an element without queuing animations on fast clicks
+##### 70. [3–5 years] Animate an element without queuing animations on fast clicks
 
 **ANS :**
 
@@ -1229,7 +1529,7 @@ $('#move').on('click',()=>$('#box').stop(true).animate({left:'+=100px',opacity:0
 ```
 
 
-##### 66. [3–5 years] Keep `this` inside an event handler with $.proxy()
+##### 71. [3–5 years] Keep `this` inside an event handler with $.proxy()
 
 **ANS :**
 
@@ -1248,7 +1548,7 @@ $('#btn').on('click',$.proxy(counter.inc,counter));
 ```
 
 
-##### 67. [5–6 years] Make an element draggable with mouse events
+##### 72. [5–6 years] Make an element draggable with mouse events
 
 **ANS :**
 
@@ -1272,7 +1572,7 @@ $('#box').on('mousedown',function(e){
 ```
 
 
-##### 68. [5–6 years] Create a basic jQuery plugin
+##### 73. [5–6 years] Create a basic jQuery plugin
 
 **ANS :**
 
@@ -1293,7 +1593,7 @@ $('.note').highlight('lightgreen').css('padding','4px');
 ```
 
 
-##### 69. [5–6 years] Cache an AJAX response so repeat clicks don't send the request again
+##### 74. [5–6 years] Cache an AJAX response so repeat clicks don't send the request again
 
 **ANS :**
 
@@ -1321,7 +1621,7 @@ $('#load').on('click',()=>getUser(1).done(data=>$('#result').text(data.name)));
 
 ## ⚪ ADDITIONAL — Machine coding
 
-##### 70. [5–6 years] Build a small in-memory task manager with add, complete and filter operations
+##### 75. [5–6 years] Build a small in-memory task manager with add, complete and filter operations
 
 **ANS :**
 

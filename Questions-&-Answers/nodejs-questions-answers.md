@@ -78,6 +78,8 @@ In short: Node.js = V8 + libuv + built-in modules like `fs` and `http`.
 
 *(Asked 4×: Persistent Systems, TCS (online), Fundwave, Hyland Software)*
 
+*(Asked in LD Interview Question)*
+
 ==> The **event loop** is a mechanism that allows Node.js to perform **non-blocking asynchronous
 operations** using a **single thread**.
 
@@ -338,6 +340,8 @@ dev restarts.
 ##### 8. What are the phases of the Node.js event loop?
 
 *(Asked 1×: Senior Node.js round (YT))*
+
+*(Asked in LD Interview Question)*
 
 ==> Each loop iteration goes through these **6 phases** in order:
 
@@ -796,6 +800,8 @@ In short: keep the one JS thread free, so it can keep accepting new requests.
 
 *(Asked 1×: Tech Mahindra (YT))*
 
+*(Asked in LD Interview Question)*
+
 ==> **Many requests:** because I/O is **non-blocking**. Node starts the DB/file/network call, moves
 on to the next request, and runs the callback later through the **event loop**. No thread sits
 idle waiting.
@@ -1037,6 +1043,8 @@ the body and returns 201. All responses have the same JSON shape and proper stat
 
 *(Asked 1×: TCS/Infosys/Accenture short (YT))*
 
+*(Asked in LD Interview Question)*
+
 ==> **`process.nextTick` runs first.**
 
 ```text
@@ -1227,6 +1235,8 @@ In short: `(err, result) => { if (err) return ...; }` – error always comes fir
 ##### 41. How can you improve Node.js application performance?
 
 *(Asked 1×: Deloitte)*
+
+*(Asked in LD Interview Question)*
 
 ==>
 1. **Don't block the event loop** – async APIs only; move CPU work to `worker_threads`.
@@ -1428,6 +1438,8 @@ In short: callbacks → Promises → async/await.
 
 *(Asked 1×: Persistent Systems)*
 
+*(Asked in LD Interview Question)*
+
 ==> **libuv** is the C library inside Node that gives it the **event loop** and **async I/O**.
 
 Its main responsibilities are:
@@ -1550,6 +1562,8 @@ later.
 
 *(Asked 1×: LinkedIn interview post (Node.js round))*
 
+*(Asked in LD Interview Question)*
+
 ==>  "Yes, I've used **Redis** with Node.js, mainly for **caching**."
 
 **How it works:**
@@ -1589,13 +1603,376 @@ limiting.
 
 ---
 
+##### 53. Explain the architecture of Node.js and how it works internally
+
+*(Asked in LD Interview Question)*
+
+==> Node.js is built from three main parts:
+
+- **V8 engine** – compiles and runs your JavaScript (call stack + memory heap).
+- **Node.js bindings (C++)** – connect JavaScript APIs like `fs`, `http` and `crypto` to the C/C++
+  code underneath.
+- **libuv** – a C library that gives Node the **event loop** and a **thread pool** (default 4
+  threads) for async work.
+
+How a request is handled:
+
+1. Your JavaScript runs on **one main thread** (the call stack).
+2. When the code calls an async API (read a file, network call, timer), Node hands the work to
+   **libuv**. Network I/O is handled by the **operating system**; file system, `dns.lookup`, some
+   `crypto` and `zlib` work go to the **thread pool**.
+3. The main thread does not wait – it moves on to the next line (**non-blocking**).
+4. When the work is done, its **callback is put in a queue**.
+5. The **event loop** picks callbacks from the queues when the call stack is empty and runs them
+   on the main thread.
+
+```text
+  Your JS code
+       |
+   V8 engine  (call stack, heap)
+       |
+ Node.js bindings (C++)
+       |
+     libuv  ---- event loop
+       |   \---- thread pool (fs, dns.lookup, crypto, zlib)
+       |
+  Operating system (network I/O)
+```
+
+In short: V8 runs the JS on one thread, libuv does the async work, and the event loop runs the
+callbacks when the work is finished.
+
+---
+
+##### 54. What are worker threads in Node.js? When should you use them?
+
+*(Asked in LD Interview Question)*
+
+==> **Worker threads** (`worker_threads` module) run JavaScript in **separate threads inside the
+same Node.js process**.
+
+- Each worker has its **own V8 instance, event loop and memory heap**.
+- The main thread and a worker talk by sending messages (`postMessage` / `'message'` event).
+  They can also share memory with `SharedArrayBuffer`.
+- **Use them for CPU-heavy work** – image processing, hashing, compression, big calculations,
+  parsing a huge JSON – so the main thread (event loop) is not blocked.
+- **Don't use them for I/O** (database, files, network): Node already handles I/O
+  asynchronously.
+
+```js
+// main.cjs
+const { Worker } = require('worker_threads');
+
+const worker = new Worker('./sum-worker.cjs', { workerData: 100_000_000 });
+
+worker.on('message', (sum) => console.log('Sum:', sum));
+worker.on('error', (err) => console.error('Worker failed:', err));
+
+console.log('Main thread is still free');
+```
+
+```js
+// sum-worker.cjs
+const { parentPort, workerData } = require('worker_threads');
+
+let sum = 0;
+for (let i = 0; i < workerData; i++) sum += i;   // CPU-heavy loop
+
+parentPort.postMessage(sum);
+```
+
+Output:
+
+```
+Main thread is still free
+Sum: 4999999950000000
+```
+
+In short: worker threads = extra threads in the same process for CPU-heavy JavaScript, so the
+event loop stays free.
+
+---
+
+##### 55. What are child processes in Node.js? How do they work?
+
+*(Asked in LD Interview Question)*
+
+==> A **child process** is a **separate operating-system process** that Node.js starts from your
+code, using the `child_process` module. It can run a shell command, another program, or another
+Node.js script.
+
+- It has its **own memory** (and its own event loop if it is a Node.js script).
+- If the child crashes, the **parent process keeps running**.
+- The parent talks to it through **stdin / stdout / stderr streams**. With `fork()` there is also
+  an **IPC channel** to send messages (`send()` / `'message'` event).
+
+The four ways to create one:
+
+- **`spawn()`** – runs a command and **streams** its output. Good for long-running commands or
+  big output.
+- **`exec()`** – runs a command in a **shell** and gives the whole output at once in a callback.
+  Good for small commands.
+- **`execFile()`** – like `exec()`, but runs a file directly **without a shell**.
+- **`fork()`** – starts another **Node.js script** with a message channel between parent and
+  child.
+
+```js
+// parent.cjs
+const { fork } = require('child_process');
+
+const child = fork('./child.cjs');    // start child.cjs as a new Node process
+
+child.on('message', (result) => {
+  console.log('From child:', result);
+  child.kill();                       // stop the child process
+});
+
+child.send({ n: 5 });                 // send data to the child
+```
+
+```js
+// child.cjs
+process.on('message', ({ n }) => {
+  process.send(n * n);                // send the result back to the parent
+});
+```
+
+Output: `From child: 25`
+
+In short: a child process is a separate process started by Node; it talks to the parent through
+streams or, with `fork()`, through messages.
+
+---
+
+##### 56. What is the difference between worker threads and child processes?
+
+*(Asked in LD Interview Question)*
+
+==>
+```text
++----------------+--------------------------------------+--------------------------------------+
+|                | Worker threads                       | Child processes                      |
++================+======================================+======================================+
+| Runs as        | Threads **inside the same process**  | **Separate OS processes**            |
++----------------+--------------------------------------+--------------------------------------+
+| Memory         | Own heap, but can **share memory**   | Fully separate memory, nothing       |
+|                | (`SharedArrayBuffer`)                | shared                               |
++----------------+--------------------------------------+--------------------------------------+
+| Can run        | Only JavaScript                      | Any program: shell commands, Python, |
+|                |                                      | another Node script                  |
++----------------+--------------------------------------+--------------------------------------+
+| Communication  | `postMessage` / `'message'` event,   | stdin / stdout / stderr streams;     |
+|                | shared memory                        | IPC messages with `fork()`           |
++----------------+--------------------------------------+--------------------------------------+
+| Start-up cost  | Lighter (no new process)             | Heavier (a whole new process)        |
++----------------+--------------------------------------+--------------------------------------+
+| Isolation      | Same process: a crash can take the   | Strong: a crash in the child does    |
+|                | whole app down if not handled        | not stop the parent                  |
++----------------+--------------------------------------+--------------------------------------+
+| Use for        | CPU-heavy JavaScript (hashing, image | Running other programs or commands,  |
+|                | processing, big calculations)        | or work that must be fully isolated  |
++----------------+--------------------------------------+--------------------------------------+
+```
+
+In short: worker threads = light threads in the same process for CPU-heavy JS; child processes =
+separate processes for running other programs or fully isolated work.
+
+---
+
+##### 57. What is EventEmitter in Node.js? How do on(), once(), emit() and off() work?
+
+*(Asked in LD Interview Question)*
+
+==> **EventEmitter** is a class from the `events` module. One part of the code **emits** (fires) a
+named event, and other parts **listen** for it and run a function.
+
+- **`on(event, listener)`** – adds a listener that runs **every time** the event is emitted.
+- **`once(event, listener)`** – adds a listener that runs **only the first time**, then it is
+  removed automatically.
+- **`emit(event, ...args)`** – fires the event. It calls all listeners **synchronously, in the
+  order they were added**, and passes `args` to them. Returns `true` if the event had listeners,
+  otherwise `false`.
+- **`off(event, listener)`** – removes a listener (same as `removeListener`). You must pass the
+  **same function reference** that was added.
+
+```js
+const EventEmitter = require('events');
+
+const shop = new EventEmitter();
+
+function onOrder(id) {
+  console.log('Order placed:', id);
+}
+
+shop.on('order', onOrder);                                         // every time
+shop.once('order', (id) => console.log('First order bonus for', id)); // only once
+
+shop.emit('order', 1);
+shop.emit('order', 2);
+
+shop.off('order', onOrder);              // remove the listener
+console.log(shop.emit('order', 3));      // false: no listeners left
+```
+
+Output:
+
+```
+Order placed: 1
+First order bonus for 1
+Order placed: 2
+false
+```
+
+In short: `on` = listen always, `once` = listen one time, `emit` = fire the event, `off` = stop
+listening.
+
+---
+
+##### 58. What are the fs, path and process modules in Node.js? Explain their commonly used methods with examples
+
+*(Asked in LD Interview Question)*
+
+==> **fs (file system)** – read, write and manage files and folders.
+
+- `readFile`, `writeFile`, `appendFile`, `unlink` (delete), `mkdir`, `readdir`, `stat`,
+  `existsSync`.
+- Most methods have three forms: callback (`fs.readFile`), promise (`fs/promises`) and sync
+  (`fs.readFileSync`). Prefer the promise or callback form in a server, because the sync form
+  blocks the event loop.
+
+```js
+const fs = require('fs/promises');
+const path = require('path');
+
+async function main() {
+  const file = path.join(__dirname, 'notes.txt');
+
+  await fs.writeFile(file, 'Hello');            // create / overwrite
+  await fs.appendFile(file, ' Node');           // add to the end
+  console.log(await fs.readFile(file, 'utf8')); // Hello Node
+  await fs.unlink(file);                        // delete the file
+}
+
+main().catch(console.error);
+```
+
+**path** – build and read file paths safely on any operating system.
+
+- `join`, `resolve`, `basename`, `extname`, `dirname`.
+
+```js
+const path = require('path');
+
+const p = '/home/app/src/index.js';
+console.log(path.basename(p));                   // index.js
+console.log(path.extname(p));                    // .js
+console.log(path.dirname(p));                    // /home/app/src
+console.log(path.join('src', 'utils', 'db.js')); // src/utils/db.js (src\utils\db.js on Windows)
+console.log(path.resolve('src'));                // full absolute path to src
+```
+
+**process** – a global object with information about, and control over, the running Node.js
+process.
+
+- `process.argv`, `process.env`, `process.cwd()`, `process.pid`, `process.memoryUsage()`,
+  `process.exit()`.
+
+```js
+// run: node app.js 3000
+console.log(process.argv[2]);                // 3000 (command-line argument)
+console.log(process.env.NODE_ENV);           // value of the NODE_ENV environment variable
+console.log(process.cwd());                  // folder where node was started
+console.log(process.pid);                    // process id
+console.log(process.memoryUsage().heapUsed); // bytes used by the JS heap
+process.exit(1);                             // stop the process with exit code 1
+```
+
+In short: `fs` works with files, `path` builds file paths, and `process` gives information about
+the running program and controls it.
+
+---
+
+##### 59. What is the libuv thread pool? Which tasks use it, and what is its default size?
+
+*(Asked in LD Interview Question)*
+
+==> - **libuv** is the C library behind Node's event loop and async I/O.
+- Some work can't be done asynchronously by the OS, so libuv runs it on a small set of
+  background threads: the **thread pool**.
+- **Default size: 4 threads.** Change it with `UV_THREADPOOL_SIZE` (set before the pool is first
+  used, max 1024).
+- Uses the thread pool:
+  - `fs` operations (`readFile`, `writeFile`, ...)
+  - heavy `crypto` (`pbkdf2`, `scrypt`, async `randomBytes`)
+  - `zlib` (compression)
+  - `dns.lookup`
+- Does NOT use it: **network I/O** (HTTP, TCP, DB sockets). The OS handles that asynchronously
+  (epoll / kqueue / IOCP).
+
+```js
+const crypto = require('crypto');
+const start = Date.now();
+for (let i = 1; i <= 5; i++) {
+  crypto.pbkdf2('pw', 'salt', 100000, 64, 'sha512', () =>
+    console.log(i, Date.now() - start, 'ms'));
+}
+// Output (pool = 4): the first 4 finish together, the 5th takes about twice as long
+```
+
+```bash
+UV_THREADPOOL_SIZE=8 node app.js
+```
+
+In short: 4 background threads by default for fs, crypto, zlib and dns.lookup; network I/O does
+not use them.
+
+---
+
+##### 60. exec vs spawn in child_process
+
+*(Asked in LD Interview Question)*
+
+==>
+```text
++-------------+--------------------------------------+--------------------------------------+
+|             | exec                                 | spawn                                |
++=============+======================================+======================================+
+| Output      | **Buffers** the whole output, gives  | **Streams** output (`stdout` /       |
+|             | it in a callback                     | `stderr` streams)                    |
++-------------+--------------------------------------+--------------------------------------+
+| Shell       | Runs inside a shell (pipes, `&&`     | No shell by default (safer)          |
+|             | work)                                |                                      |
++-------------+--------------------------------------+--------------------------------------+
+| Output size | Limited by `maxBuffer` (1 MB by      | No limit; good for big or long       |
+|             | default)                             | output                               |
++-------------+--------------------------------------+--------------------------------------+
+| Use for     | Small, quick commands                | Long-running processes, big output   |
++-------------+--------------------------------------+--------------------------------------+
+```
+
+- Careful: `exec` with user input → **command injection** risk (it runs in a shell).
+
+```js
+const { exec, spawn } = require('child_process');
+
+exec('ls -l', (err, stdout) => console.log(stdout));   // all output at once
+
+const ls = spawn('ls', ['-l']);
+ls.stdout.on('data', (chunk) => console.log(chunk.toString())); // chunk by chunk
+```
+
+In short: exec buffers the output (small commands); spawn streams it (big or long-running
+processes).
+
+---
+
 ## Only Study Questions (not asked in an interview yet)
 
 Ordered by topic priority: questions from the most-asked topics come first.
 
 ---
 
-##### 53. What exactly is Non-Blocking I/O?
+##### 61. What exactly is Non-Blocking I/O?
 
 *(Not asked in a real interview yet · From: my notes)*
 
@@ -1604,7 +1981,7 @@ before continuing with other tasks.
 
 ---
 
-##### 54. Output: setTimeout(0) and setImmediate scheduled inside an fs.readFile callback — which prints first?
+##### 62. Output: setTimeout(0) and setImmediate scheduled inside an fs.readFile callback — which prints first?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1631,7 +2008,7 @@ In short: inside I/O, poll → check (immediate) → next loop's timers (timeout
 
 ---
 
-##### 55. A route runs a 5-second synchronous loop. What happens to other requests (e.g. /health) during that time?
+##### 63. A route runs a 5-second synchronous loop. What happens to other requests (e.g. /health) during that time?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1652,7 +2029,7 @@ In short: blocking the event loop blocks the whole process, not just one request
 
 ---
 
-##### 56. Polling vs Server-Sent Events (SSE) vs WebSocket: when do you use each?
+##### 64. Polling vs Server-Sent Events (SSE) vs WebSocket: when do you use each?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1691,7 +2068,7 @@ In short: rare updates → polling; server-only push → SSE; real-time two-way 
 
 ---
 
-##### 57. Socket.io vs plain WebSocket: what is the difference?
+##### 65. Socket.io vs plain WebSocket: what is the difference?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1736,7 +2113,7 @@ fallbacks out of the box.
 
 ---
 
-##### 58. How do you scale Socket.io across multiple servers?
+##### 66. How do you scale Socket.io across multiple servers?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1762,7 +2139,7 @@ In short: **Redis adapter + sticky sessions**.
 
 ---
 
-##### 59. Why use Express if Node.js already has the http module?
+##### 67. Why use Express if Node.js already has the http module?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1791,7 +2168,7 @@ In short: Express is a thin layer over `http` that cuts boilerplate and organise
 
 ---
 
-##### 60. How do you read route params, query string, body and headers in Express? Why is req.body undefined without express.json() (body-parser)?
+##### 68. How do you read route params, query string, body and headers in Express? Why is req.body undefined without express.json() (body-parser)?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -1829,7 +2206,7 @@ In short: params, query, body, headers – and no `express.json()` means no `req
 
 ---
 
-##### 61. Why do you get "Cannot set headers after they are sent to the client"?
+##### 69. Why do you get "Cannot set headers after they are sent to the client"?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1858,7 +2235,7 @@ In short: one request = one response. Use `return res...` to stop the handler.
 
 ---
 
-##### 62. Express vs Fastify
+##### 70. Express vs Fastify
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -1897,7 +2274,7 @@ validation matter.
 
 ---
 
-##### 63. CommonJS vs ES Modules (require vs import)
+##### 71. CommonJS vs ES Modules (require vs import)
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -1943,7 +2320,7 @@ In short: CommonJS is Node's classic default; ESM is the standard – pick one p
 
 ---
 
-##### 64. What happens when you require() the same file twice? (module caching)
+##### 72. What happens when you require() the same file twice? (module caching)
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -1969,7 +2346,7 @@ In short: `require()` caches modules, so every module acts like a **singleton**.
 
 ---
 
-##### 65. What is npx?
+##### 73. What is npx?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -1988,7 +2365,7 @@ In short: **npm installs** packages; **npx runs** them.
 
 ---
 
-##### 66. Semantic versioning: what do ^ and ~ mean in package.json?
+##### 74. Semantic versioning: what do ^ and ~ mean in package.json?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -2017,7 +2394,7 @@ In short: **^** = same major, **~** = same minor, no symbol = exact.
 
 ---
 
-##### 67. npm install vs npm ci
+##### 75. npm install vs npm ci
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -2044,7 +2421,7 @@ In short: `npm ci` = clean, exact, reproducible install from the lock file.
 
 ---
 
-##### 68. What does idempotent mean? Which HTTP methods are idempotent?
+##### 76. What does idempotent mean? Which HTTP methods are idempotent?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2062,7 +2439,7 @@ In short: same request repeated = same result on the server.
 
 ---
 
-##### 69. REST API design best practices: resource naming, versioning (/api/v1) and pagination
+##### 77. REST API design best practices: resource naming, versioning (/api/v1) and pagination
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2097,7 +2474,7 @@ In short: nouns in URLs, verbs as HTTP methods, version in the path, always pagi
 
 ---
 
-##### 70. What is a health check endpoint?
+##### 78. What is a health check endpoint?
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2125,7 +2502,7 @@ In short: an endpoint that tells the infrastructure "I'm alive and ready".
 
 ---
 
-##### 71. What is API documentation (Swagger / OpenAPI)?
+##### 79. What is API documentation (Swagger / OpenAPI)?
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2150,7 +2527,7 @@ In short: OpenAPI is the spec; Swagger UI turns it into interactive docs at `/ap
 
 ---
 
-##### 72. Is Node.js a programming language or a framework?
+##### 80. Is Node.js a programming language or a framework?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -2165,7 +2542,7 @@ In short: JavaScript is the language, Node.js is the runtime, Express is a frame
 
 ---
 
-##### 73. What is the REPL in Node.js?
+##### 81. What is the REPL in Node.js?
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2188,7 +2565,7 @@ In short: the REPL is Node's playground to run JavaScript line by line.
 
 ---
 
-##### 74. What are compression and morgan middleware?
+##### 82. What are compression and morgan middleware?
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2212,7 +2589,7 @@ In short: compression makes responses smaller; morgan logs every HTTP request.
 
 ---
 
-##### 75. What is a memory leak in Node.js? Common causes and how do you detect it?
+##### 83. What is a memory leak in Node.js? Common causes and how do you detect it?
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2244,7 +2621,7 @@ caches, `off()`/`removeListener()` and `clearInterval()`.
 
 ---
 
-##### 76. What is heap memory, and how does garbage collection work in Node.js (V8)?
+##### 84. What is heap memory, and how does garbage collection work in Node.js (V8)?
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2270,7 +2647,7 @@ reachable.
 
 ---
 
-##### 77. How do you debug a Node.js application?
+##### 85. How do you debug a Node.js application?
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2292,7 +2669,7 @@ guessing with console.log.
 
 ---
 
-##### 78. Logging in Node.js: console vs winston / pino / morgan
+##### 86. Logging in Node.js: console vs winston / pino / morgan
 
 *(Not asked in a real interview yet · From: Ajeet Yadav Node.js revision PDF)*
 
@@ -2331,7 +2708,7 @@ HTTP request logs.
 
 ---
 
-##### 79. How do async errors reach the Express error handler (Express 4 vs Express 5)?
+##### 87. How do async errors reach the Express error handler (Express 4 vs Express 5)?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -2370,7 +2747,7 @@ automatically.
 
 ---
 
-##### 80. What is util.promisify?
+##### 88. What is util.promisify?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -2397,43 +2774,7 @@ In short: promisify converts an error-first callback function into a promise-ret
 
 ---
 
-##### 81. What is the libuv thread pool? Which tasks use it, and what is its default size?
-
-*(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
-
-==> - **libuv** is the C library behind Node's event loop and async I/O.
-- Some work can't be done asynchronously by the OS, so libuv runs it on a small set of
-  background threads: the **thread pool**.
-- **Default size: 4 threads.** Change it with `UV_THREADPOOL_SIZE` (set before the pool is first
-  used, max 1024).
-- Uses the thread pool:
-  - `fs` operations (`readFile`, `writeFile`, ...)
-  - heavy `crypto` (`pbkdf2`, `scrypt`, async `randomBytes`)
-  - `zlib` (compression)
-  - `dns.lookup`
-- Does NOT use it: **network I/O** (HTTP, TCP, DB sockets). The OS handles that asynchronously
-  (epoll / kqueue / IOCP).
-
-```js
-const crypto = require('crypto');
-const start = Date.now();
-for (let i = 1; i <= 5; i++) {
-  crypto.pbkdf2('pw', 'salt', 100000, 64, 'sha512', () =>
-    console.log(i, Date.now() - start, 'ms'));
-}
-// Output (pool = 4): the first 4 finish together, the 5th takes about twice as long
-```
-
-```bash
-UV_THREADPOOL_SIZE=8 node app.js
-```
-
-In short: 4 background threads by default for fs, crypto, zlib and dns.lookup; network I/O does
-not use them.
-
----
-
-##### 82. What is backpressure in streams?
+##### 89. What is backpressure in streams?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -2458,7 +2799,7 @@ pipe/pipeline do it for you.
 
 ---
 
-##### 83. pipe() vs pipeline() in streams
+##### 90. pipe() vs pipeline() in streams
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2500,7 +2841,7 @@ In short: both handle backpressure, but pipeline() also handles errors and clean
 
 ---
 
-##### 84. Are EventEmitter listeners synchronous or asynchronous? (include output: `e.on('x', () => console.log('1')); e.emit('x'); console.log('2');` → 1 2; also mention the two classic bugs: emitting 'error' with no listener crashes the process, and adding listeners per request leaks memory / MaxListenersExceededWarning)
+##### 91. Are EventEmitter listeners synchronous or asynchronous? (include output: `e.on('x', () => console.log('1')); e.emit('x'); console.log('2');` → 1 2; also mention the two classic bugs: emitting 'error' with no listener crashes the process, and adding listeners per request leaks memory / MaxListenersExceededWarning)
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
 
@@ -2532,7 +2873,7 @@ request.
 
 ---
 
-##### 85. What is clustering in Node.js? Cluster vs worker threads
+##### 92. What is clustering in Node.js? Cluster vs worker threads
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2578,45 +2919,7 @@ work inside one process.
 
 ---
 
-##### 86. exec vs spawn in child_process
-
-*(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF)*
-
-==>
-```text
-+-------------+--------------------------------------+--------------------------------------+
-|             | exec                                 | spawn                                |
-+=============+======================================+======================================+
-| Output      | **Buffers** the whole output, gives  | **Streams** output (`stdout` /       |
-|             | it in a callback                     | `stderr` streams)                    |
-+-------------+--------------------------------------+--------------------------------------+
-| Shell       | Runs inside a shell (pipes, `&&`     | No shell by default (safer)          |
-|             | work)                                |                                      |
-+-------------+--------------------------------------+--------------------------------------+
-| Output size | Limited by `maxBuffer` (1 MB by      | No limit; good for big or long       |
-|             | default)                             | output                               |
-+-------------+--------------------------------------+--------------------------------------+
-| Use for     | Small, quick commands                | Long-running processes, big output   |
-+-------------+--------------------------------------+--------------------------------------+
-```
-
-- Careful: `exec` with user input → **command injection** risk (it runs in a shell).
-
-```js
-const { exec, spawn } = require('child_process');
-
-exec('ls -l', (err, stdout) => console.log(stdout));   // all output at once
-
-const ls = spawn('ls', ['-l']);
-ls.stdout.on('data', (chunk) => console.log(chunk.toString())); // chunk by chunk
-```
-
-In short: exec buffers the output (small commands); spawn streams it (big or long-running
-processes).
-
----
-
-##### 87. What is PM2?
+##### 93. What is PM2?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2639,7 +2942,7 @@ zero-downtime reloads.
 
 ---
 
-##### 88. What is the process object? (process.argv, process.cwd(), process.memoryUsage(), process.exit codes)
+##### 94. What is the process object? (process.argv, process.cwd(), process.memoryUsage(), process.exit codes)
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2665,7 +2968,7 @@ exit and signals.
 
 ---
 
-##### 89. What is process.env, and how do you load a .env file (dotenv / node --env-file)?
+##### 95. What is process.env, and how do you load a .env file (dotenv / node --env-file)?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2691,7 +2994,7 @@ In short: process.env holds config as strings; load .env with dotenv or `node --
 
 ---
 
-##### 90. What is graceful shutdown, and how do you implement it?
+##### 96. What is graceful shutdown, and how do you implement it?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2725,7 +3028,7 @@ In short: on SIGTERM/SIGINT stop new requests, finish old ones, close DB connect
 
 ---
 
-##### 91. Three ways to read a file with fs (sync, callback, promises). Why not use readFileSync in a server?
+##### 97. Three ways to read a file with fs (sync, callback, promises). Why not use readFileSync in a server?
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
@@ -2761,7 +3064,7 @@ user.
 
 ---
 
-##### 92. path.join vs path.resolve; why use __dirname instead of './'? (__dirname / __filename)
+##### 98. path.join vs path.resolve; why use __dirname instead of './'? (__dirname / __filename)
 
 *(Not asked in a real interview yet · From: Gaurav Sharma Node.js notes PDF, Ajeet Yadav Node.js revision PDF)*
 
