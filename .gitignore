@@ -16,3 +16,6 @@ HR-Interview.pdf
 
 # HR interview audio (built by My Work/Listen/build_hr.py): keep it local only
 HR-Interview-Audio.mp3
+
+# HR practice audio (questions only, silence to answer): keep it local only
+HR-Interview-Practice-Audio.mp3
