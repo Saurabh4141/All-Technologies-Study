@@ -198,7 +198,11 @@ Ans :
 
 Ans :
 
-A correlated subquery uses a value from the outer query. It may need to run for each outer row, although the database can sometimes optimize it. A JOIN is not always faster. Check the execution plan to compare them.
+A correlated subquery is a subquery that depends on the outer query for its values. It is logically executed for each row of the outer query.
+
+A JOIN is not always faster. Performance depends on indexes, data size, and how the database optimizes the query.
+
+Example: Find employees who earn more than their department's average salary.
 
 ---
 
@@ -239,21 +243,17 @@ Email does not exist -> insert a new user
 
 Ans :
 
-Normalization means organizing tables to avoid unnecessary repeated data and update problems.
+**Normalization** is the process of organizing data into tables to reduce duplicate data and avoid insert, update and delete problems.
 
-**1NF:** Store one value in each cell.
-
-**2NF:** Non-key columns must depend on the entire key, not just part of it.
-
-**3NF:** In a simple table, non-key columns should not depend on other non-key columns. For example, store department names in a department table instead of repeating them for every employee.
+- **1NF (First Normal Form):** Each cell should contain only one value.
+- **2NF (Second Normal Form):** Every non-key column should depend on the complete primary key, not just part of it.
+- **3NF (Third Normal Form):** Non-key columns should depend on the key, not on other non-key columns.
 
 **Example:**
 
-```
-1NF: store each phone number separately
-2NF: student name belongs in students, not enrollments
-3NF: department name belongs in departments, not employees
-```
+- **1NF:** Store multiple phone numbers in separate rows instead of one cell.
+- **2NF:** If the primary key is (student_id, course_id), store student_name in a separate student table because it depends only on student_id.
+- **3NF:** Store department_name in a separate department table instead of the employee table because it depends on department_id.
 
 ---
 
