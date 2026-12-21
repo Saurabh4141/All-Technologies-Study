@@ -6,7 +6,7 @@
 | 🟡 **Often asked** | Advanced practical tasks (15–30 min) | ~30% |
 | ⚪ **Rare / additional** | Specialized tasks or machine coding (45–90 min for assignments) | ~10% |
 
-Finish Must know first. Experience labels indicate suggested depth, not eligibility. Times and priorities are study estimates, not verified interview statistics. Coding only.
+Finish Must know first. Times and priorities are study estimates, not verified interview statistics. Coding only.
 
 Node.js 22 / CommonJS. Save each answer as `app.cjs`, run `node app.cjs` (or `node --test app.cjs` for tests). Install Express with `npm install express@5`; extra dependencies are listed per exercise. Stop the previous server before using port 3000. API paths use http://localhost:3000. PostgreSQL exercises need a running database and DATABASE_URL; use a fresh practice schema. In PowerShell set variables using `$env:JWT_SECRET = "your-long-random-secret"` or `$env:DATABASE_URL = "postgresql://user:password@localhost:5432/practice"`. Demo storage is not production persistence.
 
@@ -14,7 +14,7 @@ Node.js 22 / CommonJS. Save each answer as `app.cjs`, run `node app.cjs` (or `no
 
 ## 🔴 MUST KNOW — Live coding
 
-##### 1. [3–5 years] Run independent operations in parallel
+##### 1. Run independent operations in parallel
 
 **ANS :**
 
@@ -34,7 +34,7 @@ How it works:
 - `Promise.all` starts both calls at the same time and waits for both to finish.
 - If one call fails, `Promise.all` fails, but the other call is not stopped.
 
-##### 2. [3–5 years] Create a GET API with route and query parameters
+##### 2. Create a GET API with route and query parameters
 
 **ANS :**
 
@@ -59,7 +59,7 @@ How it works:
 - `req.params` holds values from the path (`:id`).
 - `req.query` holds values after `?` in the URL.
 
-##### 3. [3–5 years] Create a POST API with input validation
+##### 3. Create a POST API with input validation
 
 **ANS :**
 
@@ -95,7 +95,7 @@ How it works:
 - `express.json()` reads the JSON body into `req.body`.
 - Bad input returns **400**. A new user returns **201 Created**.
 
-##### 4. [3–5 years] Write centralized Express error middleware
+##### 4. Write centralized Express error middleware
 
 **ANS :**
 
@@ -122,7 +122,7 @@ How it works:
 - Express knows it is error middleware because it has **4 arguments** `(err, req, res, next)`.
 - In Express 5, an error thrown inside an `async` route reaches this middleware automatically.
 
-##### 5. [3–5 years] Write authentication middleware using a supplied token verifier
+##### 5. Write authentication middleware using a supplied token verifier
 
 **ANS :**
 
@@ -158,7 +158,7 @@ How it works:
 - No token or a bad token returns **401 Unauthorized**.
 - A good token saves the user on `req.user` and calls `next()`.
 
-##### 6. [3–5 years] Write a unit test using the built-in Node.js test runner
+##### 6. Write a unit test using the built-in Node.js test runner
 
 **ANS :**
 
@@ -177,7 +177,7 @@ How it works:
 - `node:test` is built into Node.js, so you don't need to install anything.
 - `assert.equal` fails the test if the two values are not equal.
 
-##### 7. [3–5 years] Write request logging middleware
+##### 7. Write request logging middleware
 
 **ANS :**
 
@@ -210,7 +210,7 @@ Test: GET /health, then look at the terminal.
 How it works:
 - Save the start time, then log the method, path, status and time taken when the response finishes.
 
-##### 8. [3–5 years] Implement reusable request validation middleware
+##### 8. Implement reusable request validation middleware
 
 **ANS :**
 
@@ -243,7 +243,7 @@ How it works:
 - The check sits in its own function, so you can add it to many routes.
 - Bad input stops at **400**. Good input goes on with `next()`.
 
-##### 9. [3–5 years] Create a PATCH API to update a user
+##### 9. Create a PATCH API to update a user
 
 **ANS :**
 
@@ -273,7 +273,7 @@ How it works:
 - **PATCH** changes only the fields you send. PUT replaces the whole object.
 - The user is not found → **404**. Bad input → **400**.
 
-##### 10. [3–5 years] Create a DELETE API
+##### 10. Create a DELETE API
 
 **ANS :**
 
@@ -298,7 +298,7 @@ How it works:
 - **204 No Content** means it was deleted and there is no body to send.
 - `Map.delete` returns `false` if the id did not exist, so we send **404**.
 
-##### 11. [3–5 years] Paginate an array of users
+##### 11. Paginate an array of users
 
 **ANS :**
 
@@ -330,7 +330,7 @@ How it works:
 - Start index = `(page - 1) * limit`. `slice` returns only that page.
 - Limit the page size (max 100) so nobody can ask for everything at once.
 
-##### 12. [3–5 years] Search users by name
+##### 12. Search users by name
 
 **ANS :**
 
@@ -358,7 +358,7 @@ How it works:
 - Change both sides to lowercase so the search ignores case.
 - `includes` matches any part of the name.
 
-##### 13. [3–5 years] Filter active users
+##### 13. Filter active users
 
 **ANS :**
 
@@ -381,7 +381,7 @@ Test: GET /users → Amit
 How it works:
 - `filter` keeps only the users where `active` is `true`.
 
-##### 14. [3–5 years] Sort users by name
+##### 14. Sort users by name
 
 **ANS :**
 
@@ -410,7 +410,7 @@ How it works:
 - `[...users]` makes a copy, so the original array is not changed.
 - `localeCompare` compares text. Multiplying by `-1` reverses the order.
 
-##### 15. [3–5 years] Hash a password using bcrypt
+##### 15. Hash a password using bcrypt
 
 **ANS :**
 
@@ -431,7 +431,7 @@ How it works:
 - bcrypt adds a random **salt**, so the same password gives a different hash each time.
 - A higher cost makes hashing slower, which makes guessing passwords harder.
 
-##### 16. [3–5 years] Verify a password using bcrypt
+##### 16. Verify a password using bcrypt
 
 **ANS :**
 
@@ -453,7 +453,7 @@ main().catch(console.error);
 How it works:
 - You can't turn a hash back into the password. `compare` hashes the typed password again and checks if it matches.
 
-##### 17. [3–5 years] Generate a JWT
+##### 17. Generate a JWT
 
 **ANS :**
 
@@ -477,7 +477,7 @@ How it works:
 - `jwt.sign` creates a token from the payload and signs it with the secret.
 - Keep tokens short-lived with `expiresIn`.
 
-##### 18. [3–5 years] Verify a JWT
+##### 18. Verify a JWT
 
 **ANS :**
 
@@ -498,7 +498,7 @@ How it works:
 - `jwt.verify` checks the signature and the expiry time. If either is wrong, it **throws an error**.
 - Always pass `algorithms`, so only the algorithm you expect is accepted.
 
-##### 19. [3–5 years] Create a registration API
+##### 19. Create a registration API
 
 **ANS :**
 
@@ -536,7 +536,7 @@ How it works:
 - Check the input, then save **only the hash**, never the plain password.
 - If the email is already used, return **409 Conflict**.
 
-##### 20. [3–5 years] Create a login API
+##### 20. Create a login API
 
 **ANS :**
 
@@ -583,7 +583,7 @@ How it works:
 - Find the user, compare the password with bcrypt, and return a JWT if they match.
 - Use the same **401** for a wrong email and a wrong password, so attackers can't find out which emails exist.
 
-##### 21. [3–5 years] Write JWT authentication middleware
+##### 21. Write JWT authentication middleware
 
 **ANS :**
 
@@ -621,7 +621,7 @@ How it works:
 - Take the token from the `Authorization: Bearer ...` header.
 - `jwt.verify` throws on a bad token, so the `catch` returns **401**.
 
-##### 22. [3–5 years] Write role-based authorization middleware
+##### 22. Write role-based authorization middleware
 
 **ANS :**
 
@@ -655,7 +655,7 @@ How it works:
 - `allow('admin')` checks the role of the logged-in user.
 - A wrong role returns **403 Forbidden** (we know who you are, but you are not allowed).
 
-##### 23. [3–5 years] Fetch a user using a parameterized PostgreSQL query
+##### 23. Fetch a user using a parameterized PostgreSQL query
 
 **ANS :**
 
@@ -687,7 +687,7 @@ app.listen(3000, () => console.log('Server running on port 3000'));
 How it works:
 - `$1` is a placeholder. The value goes in a separate array, so user input never becomes part of the SQL. This stops **SQL injection**.
 
-##### 24. [3–5 years] Write an integration test for an Express API
+##### 24. Write an integration test for an Express API
 
 **ANS :**
 
@@ -721,7 +721,7 @@ How it works:
 - `supertest` sends real HTTP requests to the app without starting it on a port.
 - `.expect()` checks the status code and the response body.
 
-##### 25. [5–6 years] Implement API rate limiting
+##### 25. Implement API rate limiting
 
 **ANS :**
 
@@ -751,7 +751,7 @@ How it works:
 - Each IP can send 10 requests per minute. Request 11 gets **429 Too Many Requests**.
 - The counts are kept in this server's memory. If you run many servers, use a shared store such as Redis.
 
-##### 26. [5–6 years] Implement an idempotent POST API
+##### 26. Implement an idempotent POST API
 
 **ANS :**
 
@@ -791,7 +791,7 @@ How it works:
 - The client sends a unique `Idempotency-Key`. If it retries with the same key, it gets the same order back, so no duplicate is created.
 - This demo keeps keys in memory. In a real app, store them in a database.
 
-##### 27. [5–6 years] Prevent overselling using an atomic database update
+##### 27. Prevent overselling using an atomic database update
 
 **ANS :**
 
@@ -827,7 +827,7 @@ How it works:
 - The stock check (`stock > 0`) and the update happen in **one query**, so two requests can't both see stock 1 and both buy.
 - If no row was updated, the stock is 0, so we return **409**.
 
-##### 28. [3–5 years] Predict the output of a program using console.log and process.nextTick, and explain its execution sequence
+##### 28. Predict the output of a program using console.log and process.nextTick, and explain its execution sequence
 
 *(Asked in LD Interview Question)*
 
@@ -857,7 +857,7 @@ Output:
    `2. Next Tick`.
 
 
-##### 29. [3–5 years] Read a single-line JSON string from standard input with readline and print its name property (handle invalid JSON)
+##### 29. Read a single-line JSON string from standard input with readline and print its name property (handle invalid JSON)
 
 *(Asked in LD Interview Question)*
 
@@ -899,7 +899,7 @@ the first line, then `rl.close()` ends the input.
 
 ## 🟡 OFTEN ASKED — Advanced coding
 
-##### 30. [5–6 years] Process 1,000 async tasks with at most 5 running concurrently
+##### 30. Process 1,000 async tasks with at most 5 running concurrently
 
 **ANS :**
 
@@ -946,7 +946,7 @@ How it works:
 - Start only 5 workers. Each one picks the next item, finishes it, then picks another.
 - `results[i]` keeps the original order. A failed task is saved as `rejected` and does not stop the others.
 
-##### 31. [5–6 years] Transfer money using a database transaction
+##### 31. Transfer money using a database transaction
 
 **ANS :**
 
@@ -1002,7 +1002,7 @@ How it works:
 - `BEGIN ... COMMIT` makes the debit and the credit happen **together or not at all**. On any error, `ROLLBACK` undoes both.
 - `FOR UPDATE` locks both accounts, so another transfer can't change them at the same time.
 
-##### 32. [5–6 years] Implement an LRU cache
+##### 32. Implement an LRU cache
 
 **ANS :**
 
@@ -1048,7 +1048,7 @@ How it works:
 - A `Map` remembers the order you added keys. The **first** key is the oldest, and the **last** key is the newest.
 - On every use, move the key to the end. When the cache is full, delete the first key.
 
-##### 33. [3–5 years] Read two files concurrently using Node.js
+##### 33. Read two files concurrently using Node.js
 
 **ANS :**
 
@@ -1072,7 +1072,7 @@ main().catch(console.error);
 How it works:
 - `Promise.all` reads both files at the same time, not one after the other.
 
-##### 34. [3–5 years] Create and consume a custom event
+##### 34. Create and consume a custom event
 
 *(Asked in LD Interview Question)*
 
@@ -1090,7 +1090,7 @@ bus.emit('saved', 42);                    // fire → prints 42
 How it works:
 - `on` registers a listener for an event name. `emit` fires the event and passes data to the listener.
 
-##### 35. [3–5 years] Upload a file with a size limit
+##### 35. Upload a file with a size limit
 
 **ANS :**
 
@@ -1126,7 +1126,7 @@ How it works:
 - `multer` reads the uploaded file and stops it if it is bigger than 2 MB.
 - A file that is too big returns **413 Payload Too Large**.
 
-##### 36. [5–6 years] Retry a transient failure with exponential backoff
+##### 36. Retry a transient failure with exponential backoff
 
 **ANS :**
 
@@ -1163,7 +1163,7 @@ How it works:
 - The random part (jitter) stops many clients from retrying at the same moment.
 - Retry only temporary errors, and only operations that are safe to repeat.
 
-##### 37. [5–6 years] Implement an HTTP request timeout
+##### 37. Implement an HTTP request timeout
 
 **ANS :**
 
@@ -1195,7 +1195,7 @@ server.listen(0, '127.0.0.1', async () => {
 How it works:
 - `AbortSignal.timeout(5000)` cancels the `fetch` after 5 seconds, and the error goes to `catch`.
 
-##### 38. [5–6 years] Copy a large file without loading it fully into memory
+##### 38. Copy a large file without loading it fully into memory
 
 **ANS :**
 
@@ -1216,7 +1216,7 @@ How it works:
 - Streams read and write the file in **small chunks**, so memory use stays low even for huge files.
 - `pipeline` connects the streams and closes them properly if there is an error.
 
-##### 39. [5–6 years] Prevent concurrent cache misses from calling the same loader repeatedly
+##### 39. Prevent concurrent cache misses from calling the same loader repeatedly
 
 **ANS :**
 
@@ -1253,7 +1253,7 @@ How it works:
 
 ## ⚪ RARE / ADDITIONAL — Specialized coding
 
-##### 40. [3–5 years] Write a native HTTP server returning JSON
+##### 40. Write a native HTTP server returning JSON
 
 **ANS :**
 
@@ -1269,7 +1269,7 @@ http.createServer((req, res) => {
 How it works:
 - The built-in `http` module needs no install. Set the status and the JSON header, then send the body with `res.end`.
 
-##### 41. [5–6 years] Implement graceful HTTP server shutdown
+##### 41. Implement graceful HTTP server shutdown
 
 **ANS :**
 
@@ -1301,7 +1301,7 @@ How it works:
 - `server.close()` stops taking new requests but lets the current ones finish.
 - The 10-second timer makes sure the process does not hang forever.
 
-##### 42. [5–6 years] Compress a large file using streams
+##### 42. Compress a large file using streams
 
 **ANS :**
 
@@ -1327,7 +1327,7 @@ compress('input.csv', 'output.csv.gz')
 How it works:
 - Data goes read → gzip → write in chunks, so the whole file is never held in memory.
 
-##### 43. [5–6 years] Measure event loop delay in milliseconds
+##### 43. Measure event loop delay in milliseconds
 
 **ANS :**
 
@@ -1358,7 +1358,7 @@ How it works:
 
 ## ⚪ ADDITIONAL — Machine coding / integrated assignments
 
-##### 44. [3–5 years | integrated practice] Build complete CRUD APIs for users
+##### 44. Build complete CRUD APIs for users
 
 **ANS :**
 
@@ -1417,7 +1417,7 @@ How it works:
 - One route for each action: GET (read), POST (create, 201), PATCH (update), DELETE (204).
 - A missing user returns **404**. Bad input returns **400**.
 
-##### 45. [3–5 years | integrated practice] Implement pagination, searching, filtering and sorting
+##### 45. Implement pagination, searching, filtering and sorting
 
 **ANS :**
 
@@ -1470,7 +1470,7 @@ How it works:
 - Do the steps in this order: **validate → search/filter → sort → paginate**.
 - Count `total` after filtering and before cutting the page, so the client knows how many results there are in all.
 
-##### 46. [3–5 years | integrated practice] Implement registration, login and JWT authentication
+##### 46. Implement registration, login and JWT authentication
 
 **ANS :**
 
@@ -1543,7 +1543,7 @@ How it works:
 - **Login**: compare the password, then return a JWT.
 - **auth middleware**: check the JWT on protected routes. A bad token returns **401**.
 
-##### 47. [3–5 years | integrated practice] Implement PostgreSQL CRUD using parameterized queries
+##### 47. Implement PostgreSQL CRUD using parameterized queries
 
 **ANS :**
 
