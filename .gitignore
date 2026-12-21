@@ -19,3 +19,6 @@ HR-Interview-Audio.mp3
 
 # HR practice audio (questions only, silence to answer): keep it local only
 HR-Interview-Practice-Audio.mp3
+
+# Q&A PDFs (built from Questions-&-Answers/*.md): keep them local only
+Questions-&-Answers/PDF/
